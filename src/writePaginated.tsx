@@ -1,22 +1,36 @@
 import render from 'preact-render-to-string';
 
 import { absoluteUrl, joinPath } from './helpers/helpers';
-import type { Post, SiteConfig, TemplateConfig } from './types';
+import { assertSafeRelativePath } from './paths';
+import type {
+  HtmlInfo,
+  HtmlTransformer,
+  Post,
+  SiteConfig,
+  SiteConfigBase,
+  TemplateConfig,
+} from './types';
 import { write } from 'bun';
 
-async function writePaginated({
+async function writePaginated<TSite extends SiteConfigBase = SiteConfig>({
   site,
   templates,
   basePath,
   title,
   items,
+  transformHtml,
 }: {
-  site: SiteConfig;
-  templates: TemplateConfig;
+  site: TSite;
+  templates: TemplateConfig<TSite>;
   basePath: string;
   title: string;
   items: Post[];
+  transformHtml?: HtmlTransformer;
 }) {
+  if (basePath) {
+    assertSafeRelativePath(basePath, 'writePaginated basePath');
+  }
+
   const totalPages = Math.max(1, Math.ceil(items.length / site.pageSize));
   for (let page = 1; page <= totalPages; page++) {
     const slice = items.slice((page - 1) * site.pageSize, page * site.pageSize);
@@ -26,7 +40,7 @@ async function writePaginated({
           ? joinPath(basePath, 'index.html')
           : '/'
         : joinPath(basePath, 'page', `${page}.html`);
-    const html =
+    let html =
       '<!doctype html>' +
       render(
         <templates.PostListTemplate
@@ -39,11 +53,27 @@ async function writePaginated({
           canonicalUrl={absoluteUrl(pagePath, site.siteUrl)}
         />,
       );
-    const outPath =
+    const outputPath =
       page === 1
-        ? `${site.distributionDir}/${basePath}/index.html`
-        : `${site.distributionDir}/${basePath}/page/${page}.html`;
-    await write(outPath, html);
+        ? basePath
+          ? `${basePath}/index.html`
+          : 'index.html'
+        : `${basePath ? `${basePath}/` : ''}page/${page}.html`;
+
+    if (transformHtml) {
+      const info: HtmlInfo = {
+        path: outputPath,
+        kind: 'listing',
+        title,
+        page,
+        totalPages,
+        basePath,
+        items: slice,
+      };
+      html = await transformHtml(html, info);
+    }
+
+    await write(`${site.distributionDir}/${outputPath}`, html);
   }
 }
 

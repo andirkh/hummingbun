@@ -3,12 +3,9 @@ title: Welcome
 description: Your first post on Hummingbun
 date: 2025-01-01
 tags: [welcome, intro]
-isPage: true
 ---
 
-# Welcome to Hummingbun
-
-This is your first page. Edit this file to create your own content.
+This is your first post. Edit this file to create your own content.
 
 ## Get Started
 
@@ -19,6 +16,6 @@ This is your first page. Edit this file to create your own content.
 
 ## What's Next?
 
-Create new markdown files in the `content/` directory. They'll automatically become pages on your site.
+Create new Markdown (`.md`) or MDX (`.mdx`) files in the `content/` directory. They'll automatically become pages on your site. Custom frontmatter fields are preserved, and build-time plugins can extend every step of the build.
 
 Hummingbun makes static site generation simple and delightful. Let your creativity flow.

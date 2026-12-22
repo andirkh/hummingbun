@@ -41,6 +41,9 @@ function Head({
           name: site.title,
           url: site.siteUrl,
         };
+  // JSON.stringify does not escape `<`. Escape it so a title or description
+  // containing `</script>` cannot close the JSON-LD block.
+  const jsonLd = JSON.stringify(structuredData).replace(/</g, '\\u003c');
 
   return (
     <>
@@ -64,7 +67,7 @@ function Head({
       <link rel="canonical" href={canonicalUrl} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
     </>
   );

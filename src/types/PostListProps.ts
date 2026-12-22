@@ -1,8 +1,8 @@
 import type { Post } from "./Post";
-import type { SiteConfig } from "./SiteConfig";
+import type { SiteConfig, SiteConfigBase } from "./SiteConfig";
 
-type PostListProps = {
-  site: SiteConfig;
+type PostListProps<TSite extends SiteConfigBase = SiteConfig> = {
+  site: TSite;
   title: string;
   posts: Post[];
   page: number;

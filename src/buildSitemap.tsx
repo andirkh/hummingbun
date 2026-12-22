@@ -1,24 +1,29 @@
 import { write } from 'bun';
 import { escapeXml, toISODate } from './helpers/helpers';
-import type { Post, SiteConfig } from './types';
+import type {
+  Post,
+  SiteConfig,
+  SiteConfigBase,
+  SitemapEntry,
+  SitemapTransformer,
+} from './types';
 
-async function buildSitemap({
+async function buildSitemap<TSite extends SiteConfigBase = SiteConfig>({
   site,
   posts,
+  pages = [],
   categoryNames,
   tagNames,
+  transformEntries,
 }: {
-  site: SiteConfig;
+  site: TSite;
   posts: Post[];
+  pages?: Post[];
   categoryNames: string[];
   tagNames: string[];
+  transformEntries?: SitemapTransformer;
 }) {
-  const urls: {
-    loc: string;
-    lastmod?: string;
-    changefreq: string;
-    priority: string;
-  }[] = [];
+  let urls: SitemapEntry[] = [];
   // homepage
   urls.push({ loc: `${site.siteUrl}/`, changefreq: 'daily', priority: '1.0' });
   // each post
@@ -28,6 +33,15 @@ async function buildSitemap({
       lastmod: toISODate(post.date),
       changefreq: 'monthly',
       priority: '0.8',
+    });
+  }
+  // standalone pages (type: page)
+  for (const page of pages) {
+    urls.push({
+      loc: `${site.siteUrl}/${page.slug}.html`,
+      lastmod: toISODate(page.date),
+      changefreq: 'monthly',
+      priority: '0.6',
     });
   }
   // category pages
@@ -55,6 +69,9 @@ async function buildSitemap({
       changefreq: 'weekly',
       priority: '0.5',
     });
+  }
+  if (transformEntries) {
+    urls = await transformEntries(urls);
   }
   const xmlBody = urls
     .map((url) => {

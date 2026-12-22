@@ -1,0 +1,82 @@
+---
+title: MDX & Components
+description: Mix Markdown, Preact components, imports, and expressions in .mdx content.
+date: 2025-02-01
+type: page
+menu: main
+weight: 45
+toc: true
+---
+
+import Callout from '../components/Callout.tsx';
+
+Hummingbun renders `.md` files as Markdown and `.mdx` files as **MDX**. Both
+use the same frontmatter, slug, menu, taxonomy, and pagination rules, so a file
+can move between the two formats without changing its URL.
+
+## Markdown vs MDX
+
+| Extension | Body renderer |
+| --- | --- |
+| `.md` | `Bun.markdown.html` |
+| `.mdx` | `@mdx-js/mdx` compiled with Preact's JSX runtime |
+
+MDX is rendered during the build. The browser receives plain HTML; no MDX
+runtime is shipped.
+
+Components can also be imported as interactive islands. See
+[Islands in Markdown & MDX](/islands-in-content.html) for passing props and
+sharing components between MDX and the client entrypoint.
+
+<Callout title="A real Preact component" tone="info">This callout is rendered by components/Callout.tsx at build time. Imports in MDX resolve relative to the content file.</Callout>
+
+JSX, imports, and JavaScript expressions all work in an `.mdx` body. The
+result of `{['imports', 'JSX', 'expressions'].join(', ')}` is computed while
+the site is built.
+
+## Importing components
+
+The import at the top of this file points at `../components/Callout.tsx`.
+Because the content file lives in `content/`, the relative path is resolved
+from there. The same mechanism can import client islands or shared design
+system components.
+
+```tsx
+import Callout from '../components/Callout.tsx';
+
+<Callout title="Hello" tone="info">
+  Rendered at build time.
+</Callout>
+```
+
+## Plugins still apply
+
+Plugins run after MDX has been rendered, so they can post-process the HTML just
+like they do for `.md` content. This page's table of contents and the labelled
+code blocks above are both produced by the example plugins. See
+[Plugins](/plugins.html) for the math plugin and the full hook list.
+
+The math plugin also uses `transformMarkdown`: it swaps TeX for plain
+placeholders before MDX parses the file, then puts the KaTeX HTML back in
+`transformBody`. That lets math with braces survive MDX's expression parser:
+
+Inline: $e^{i\pi} + 1 = 0$.
+
+Display:
+
+$$
+\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
+$$
+
+## Frontmatter still applies
+
+This page opts into the table of contents with `toc: true`. That is a custom
+frontmatter field, not a core option: the example TOC plugin reads it, adds
+heading ids, and attaches entries to `post.toc`. See
+[Content & Frontmatter](/content.html) and [Plugins](/plugins.html) for more.
+
+## When to use MDX
+
+Use `.md` for prose, and `.mdx` when a page needs a component, a computed
+value, or a snippet of JavaScript. Remember that MDX is evaluated at build
+time, so only put trusted content in your `contentDir`.

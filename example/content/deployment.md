@@ -1,0 +1,84 @@
+---
+title: Deployment
+description: Build locally and publish the generated site with GitHub Actions.
+date: 2025-01-17
+type: page
+menu: main
+weight: 10
+toc: true
+---
+
+Hummingbun produces plain HTML, CSS, JavaScript, and XML. Any static host can
+serve the contents of the distribution directory.
+
+## Build locally
+
+At the repository root:
+
+```bash
+bun install
+bun run build
+```
+
+That builds the example into `example/dist/`. Preview it with any static file
+server, for example:
+
+```bash
+python3 -m http.server 4173 --directory example/dist
+```
+
+Then open `http://localhost:4173`.
+
+For a scaffolded site, run the same commands inside the site directory.
+
+## Watch mode
+
+```bash
+bun run dev
+```
+
+The `dev` script runs the build with `--watch`; it rebuilds the whole site when
+files change. It is a build watcher, not a development server, so serve the
+output directory separately while working.
+
+## GitHub Pages workflow
+
+The repository's `.github/workflows/main.yml` runs on pushes to `main`:
+
+1. Check out the repository and install Bun.
+2. Run `bun install`.
+3. Run `bun run typecheck`.
+4. Run `bun run build` (the root script delegates to the `example/` workspace).
+5. Move `example/dist/*` to the root of an orphan `gh-pages` branch, add
+   `.nojekyll` and `CNAME`, commit, and force-push that branch.
+
+The workflow must remove `node_modules` and `example/node_modules` before
+creating the orphan branch, because `.gitignore` is removed when the old tree
+is cleared.
+
+## Custom domain
+
+The deployment step writes a fixed CNAME:
+
+```yaml
+echo "hummingbun.pouffer.com" > CNAME
+```
+
+Change that line to your domain, and update `siteUrl` in `hummingbun.tsx` so
+canonical URLs, the sitemap, and Open Graph tags match. In this repository the
+example keeps its `siteUrl` in `example/site.config.ts`. Keep the
+custom-domain setting in GitHub Pages pointed at the same host.
+
+## Scaffolded sites
+
+`bun create hummingbun` includes its own `.github/workflows/main.yml`. It
+follows the same build-then-force-push-`gh-pages` pattern. Review its CNAME
+line and `siteUrl` before the first deploy. If you use the repository's
+workflow as a reference, note that the scaffold builds in the project root
+rather than in `example/`.
+
+## Deploying elsewhere
+
+Upload the contents of `dist/` to Netlify, Cloudflare Pages, S3, or any other
+static host. No runtime is required; the island scripts are ordinary ES
+modules.

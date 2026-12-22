@@ -8,7 +8,8 @@
   "scripts": {
     "prepublishOnly": "bun build cli.ts --outfile cli.js --target bun",
     "build": "bun run hummingbun.tsx",
-    "dev": "bun run --watch hummingbun.tsx"
+    "dev": "bun run --watch hummingbun.tsx",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "hummingbun": "latest",

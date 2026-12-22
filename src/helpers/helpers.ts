@@ -61,6 +61,15 @@ function joinPath(...parts: string[]) {
   );
 }
 
+/**
+ * Output filename for an island entrypoint. The build writes the bundle to
+ * `<distributionDir>/<filename>` and templates load it as `/<filename>`.
+ */
+function islandScriptFile(entrypoint: string): string {
+  const basename = entrypoint.split(/[\\/]/).pop() ?? entrypoint;
+  return `${basename.replace(/\.tsx?$/, "")}.js`;
+}
+
 export {
   toArray,
   toISODate,
@@ -71,4 +80,5 @@ export {
   excerpt,
   escapeXml,
   joinPath,
+  islandScriptFile,
 };

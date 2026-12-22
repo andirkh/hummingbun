@@ -1,4 +1,4 @@
-type Post = {
+type PostBase = {
   title: string;
   date: string;
   slug: string;
@@ -13,6 +13,14 @@ type Post = {
   island?: string;
   menuName?: string;
   menuWeight?: number;
+
+  /**
+   * The full frontmatter object, including custom fields. Custom fields are
+   * also copied onto the post as top-level properties.
+   */
+  frontmatter: Record<string, unknown>;
 };
+
+type Post = PostBase & Record<string, unknown>;
 
 export type { Post };

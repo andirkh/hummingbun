@@ -1,0 +1,182 @@
+---
+title: Islands in Markdown & MDX
+description: Import components, pass props, and mount interactive islands inside content.
+date: 2025-02-04
+type: page
+menu: main
+weight: 38
+toc: true
+---
+
+import Callout from '../components/Callout.tsx';
+import Counter from '../components/Counter.tsx';
+import Island from '../components/Island.tsx';
+import Search from '../components/Search.tsx';
+
+MDX can import components. Some components only render HTML at build time.
+Others also become interactive islands in the browser. Both kinds receive
+props. The difference is how the props reach the browser.
+
+<Callout title="Short version" tone="info">In Markdown, pass island props as JSON in data-props. In MDX, you can import the component and wrap it with Island so the same props are rendered at build time and serialized for the browser.</Callout>
+
+## Static components in MDX
+
+A normal import is rendered at build time. Props go straight to the component,
+and no client code is involved. This callout is a normal Preact component from
+`components/Callout.tsx`:
+
+```mdx
+import Callout from '../components/Callout.tsx';
+
+<Callout title="Note" tone="info">
+  This is rendered during the build.
+</Callout>
+```
+
+## Island components in MDX
+
+An island has two parts: a Preact component and a client registration. The
+example wraps the component with `Island`, which renders the build-time
+fallback and adds the `data-island` attributes:
+
+Importing the component by itself only renders static HTML. The client
+registration is what makes it interactive, so use the wrapper when the
+component should mount in the browser.
+
+```mdx
+import Counter from '../components/Counter.tsx';
+import Island from '../components/Island.tsx';
+
+<Island
+  name="counter"
+  component={Counter}
+  props={{ start: 4, step: 2 }}
+  class="island-demo"
+/>
+```
+
+The `props` object is passed once. `Island` passes it to the component for the
+build-time fallback and serializes it into `data-props` for the browser.
+
+This page runs the example live:
+
+<Island
+  name="counter"
+  component={Counter}
+  props={{ start: 4, step: 2 }}
+  class="island-demo"
+/>
+
+<Island
+  name="search"
+  component={Search}
+  props={{ src: '/search-index.json', placeholder: 'Search from an article…' }}
+  class="site-search"
+/>
+
+The counter starts at 4 and changes by 2. The search box reads the JSON emitted
+by the search plugin. Both mount through the same client registry as the
+examples on the [Islands](/islands.html) page.
+
+### What `Island` renders
+
+The build output is ordinary HTML. The fallback is the server-rendered
+component, and the props are a JSON string:
+
+```html
+<div
+  class="island-demo"
+  data-island="counter"
+  data-props='{"start":4,"step":2}'
+>
+  <div class="island-counter">…server-rendered counter…</div>
+</div>
+```
+
+When the client script runs, `mountIslands` finds the element, clears the
+fallback, and renders the registered component with the parsed props. It uses
+`render`, not `hydrate`. The fallback is there for the first paint and for
+pages where JavaScript does not run.
+
+The wrapper also accepts a `fallback` prop if you want custom markup instead of
+the component's own build-time render.
+
+## Passing props in Markdown
+
+A `.md` file cannot import components. Use raw HTML with `data-island` and a
+JSON object in `data-props`. This is how the live counter on the
+[Islands](/islands.html) page works:
+
+```html
+<div
+  class="island-demo"
+  data-island="counter"
+  data-props='{"start": 4, "step": 2}'
+></div>
+
+<div
+  class="site-search"
+  data-island="search"
+  data-props='{"src": "/search-index.json", "placeholder": "Search docs…"}'
+></div>
+```
+
+Markdown preserves raw HTML, so these elements are written to the page and
+mounted by the same client script. For shorter syntax, a plugin can expand a
+token into this markup in `transformBody`. See [Plugins](/plugins.html).
+
+## Rules for island props
+
+- **Props must be serializable.** They are passed through `JSON.stringify`.
+  Use strings, numbers, booleans, arrays, plain objects, and `null`.
+- **Props are public.** They are serialized into the page HTML. Never pass
+  secrets or server-only data.
+- **`data-props` must be an object.** Arrays and primitive values are ignored
+  with a console warning.
+- **Use the component's prop names.** `props={{ start: 4 }}` passes `start` to
+  both the fallback and the browser component.
+- **Share the component.** The build-time fallback and the client registry
+  must import the same pure component. Keep browser side effects out of the
+  shared module.
+- **The name must match the registry.** `name="counter"` corresponds to
+  `registry.counter` in the client entrypoint.
+- **The island script must load.** The example `Page` template renders script
+  tags for `site.islandEntrypoints`. A custom shell must do the same.
+- **Components must be build-safe.** MDX imports run during the build. Put
+  `document`, `window`, and other browser-only access in event handlers or
+  effects, never at module scope.
+- **This is rendering, not hydration.** `mountIslands` replaces the fallback
+  instead of reusing it.
+
+## Sharing code between server and browser
+
+The example keeps pure components in `components/`, and keeps the client
+registration in `islands.tsx`:
+
+```text
+example/
+├── components/
+│   ├── Counter.tsx      # pure Preact component
+│   ├── Island.tsx       # data-island wrapper
+│   ├── Search.tsx       # pure Preact component
+│   └── Callout.tsx      # static MDX component
+├── islands.tsx          # registry + mountIslands call
+├── template/Page.tsx    # renders the search island and script tags
+└── content/
+    └── islands-in-content.mdx
+```
+
+The registry is small:
+
+```tsx
+import { mountIslands } from 'hummingbun/islands';
+import Counter from './components/Counter';
+import Search from './components/Search';
+
+const registry = { counter: Counter, search: Search };
+mountIslands(registry);
+```
+
+Because the component and its props are shared, the fallback and the browser
+island cannot drift apart. The search plugin emits `search-index.json`, the
+page passes `src` as a prop, and the search island fetches that file.
