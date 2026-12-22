@@ -3,12 +3,9 @@ title: Welcome
 description: Your first post on Hummingbun
 date: 2025-01-01
 tags: [welcome, intro]
-isPage: true
 ---
 
-# Welcome to Hummingbun
-
-This is your first page. Edit this file to create your own content.
+This is your first post. Edit this file to create your own content.
 
 ## Get Started
 

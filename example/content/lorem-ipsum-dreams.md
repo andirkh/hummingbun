@@ -2,11 +2,9 @@
 title: Lorem Ipsum Dreams
 description: A reflection in motion
 date: 2025-01-01
+categories: [notes]
 tags: [prose, inspiration]
-isPage: true
 ---
-
-# Lorem Ipsum Dreams
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. In the garden of words, beauty blooms in unexpected places.
 

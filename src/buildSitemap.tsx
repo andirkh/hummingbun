@@ -5,11 +5,13 @@ import type { Post, SiteConfig } from './types';
 async function buildSitemap({
   site,
   posts,
+  pages = [],
   categoryNames,
   tagNames,
 }: {
   site: SiteConfig;
   posts: Post[];
+  pages?: Post[];
   categoryNames: string[];
   tagNames: string[];
 }) {
@@ -28,6 +30,15 @@ async function buildSitemap({
       lastmod: toISODate(post.date),
       changefreq: 'monthly',
       priority: '0.8',
+    });
+  }
+  // standalone pages (type: page)
+  for (const page of pages) {
+    urls.push({
+      loc: `${site.siteUrl}/${page.slug}.html`,
+      lastmod: toISODate(page.date),
+      changefreq: 'monthly',
+      priority: '0.6',
     });
   }
   // category pages

@@ -2,11 +2,9 @@
 title: What is Hummingbun?
 description: A delightful static site generator for Bun
 date: 2025-01-03
+categories: [guides]
 tags: [intro, guide]
-isPage: true
 ---
-
-# What is Hummingbun?
 
 **Hummingbun** is a minimalist static site generator crafted for the modern web builder. Like a hummingbird darting through a garden, it moves with grace and speed.
 

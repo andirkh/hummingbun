@@ -1,7 +1,12 @@
 import { Glob, TOML, YAML, markdown, write, file } from 'bun';
 import render from 'preact-render-to-string';
 import type { Post, SiteConfig, TemplateConfig } from './types';
-import { stripHtml, toArray, toBoolean } from './helpers/helpers';
+import {
+  islandScriptFile,
+  stripHtml,
+  toArray,
+  toBoolean,
+} from './helpers/helpers';
 import writePaginated from './writePaginated';
 import buildTaxonomy from './buildTaxonomy';
 import buildSitemap from './buildSitemap';
@@ -42,7 +47,7 @@ async function hummingbunBuild(site: SiteConfig, templates: TemplateConfig) {
       categories,
       tags,
       readingTime: Math.max(1, Math.ceil(words / 200)),
-      isPage: fm.type === 'page',
+      isPage: fm.type === 'page' || toBoolean(fm.isPage),
       island: typeof fm.island === 'string' ? fm.island : undefined,
       menuName: fm.menu === 'main' ? title : undefined,
       menuWeight: typeof fm.weight === 'number' ? fm.weight : undefined,
@@ -54,15 +59,21 @@ async function hummingbunBuild(site: SiteConfig, templates: TemplateConfig) {
     }
   }
 
-  site.menu.push(
-    ...pages
-      .filter((page) => page.menuName)
-      .sort((a, b) => (b.menuWeight ?? 0) - (a.menuWeight ?? 0))
-      .map((page) => ({
-        name: page.menuName as string,
-        url: `/${page.slug}.html`,
-      })),
-  );
+  // Copy the menu so repeated builds in the same process do not keep appending
+  // the same page links to the caller's configuration object.
+  site = {
+    ...site,
+    menu: [
+      ...site.menu,
+      ...pages
+        .filter((page) => page.menuName)
+        .sort((a, b) => (b.menuWeight ?? 0) - (a.menuWeight ?? 0))
+        .map((page) => ({
+          name: page.menuName as string,
+          url: `/${page.slug}.html`,
+        })),
+    ],
+  };
 
   // ---------- 2. Sort newest first ----------
   posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -122,7 +133,7 @@ async function hummingbunBuild(site: SiteConfig, templates: TemplateConfig) {
   );
 
   // ---------- 5. Build Sitemap ----------
-  await buildSitemap({ site, posts, categoryNames, tagNames });
+  await buildSitemap({ site, posts, pages, categoryNames, tagNames });
   await buildRobotsTxt({ site });
 
   // ---------- 6. Copy static assets and Kinu styles ----------
@@ -145,10 +156,7 @@ async function hummingbunBuild(site: SiteConfig, templates: TemplateConfig) {
     const islandBuild = await Bun.build({
       entrypoints: [entrypoint],
       outdir: site.distributionDir,
-      naming: `${entrypoint
-        .split('/')
-        .pop()
-        ?.replace(/\.tsx?$/, '')}.js`,
+      naming: islandScriptFile(entrypoint),
       target: 'browser',
       minify: true,
     });

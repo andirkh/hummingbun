@@ -2,11 +2,9 @@
 title: How to Integrate Hummingbun
 description: Getting started with your own Hummingbun site
 date: 2025-01-02
+categories: [guides]
 tags: [guide, integration]
-isPage: true
 ---
-
-# How to Integrate Hummingbun
 
 Setting up your Hummingbun site is as gentle as the flutter of wings.
 
