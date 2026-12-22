@@ -11,8 +11,10 @@ tags: [intro, guide]
 Built for **Bun**, it transforms your content into a beautiful, fast static site. No complexity. No unnecessary overhead. Just pure, crystalline simplicity.
 
 - **Lightning fast** — Compiles in milliseconds
-- **Artfully simple** — Markdown in, HTML out
-- **Beautifully styled** — Powered by Kinu CSS
+- **Artfully simple** — Markdown and MDX in, HTML out
+- **Beautifully styled** — Powered by Kinu CSS, or bring your own stylesheet
 - **React-ready** — Uses Preact for interactive moments
+- **Modular** — Extensible config, plugin hooks, and typed templates
+- **Endlessly extensible** — Build-time plugins for search, math, code, and more
 
 Write your story. Let Hummingbun paint it on the web.

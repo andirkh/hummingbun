@@ -1,7 +1,8 @@
-import type { SiteConfig } from 'hummingbun';
+import type { NotFoundPageProps } from 'hummingbun';
 import Page from './Page';
+import type { ExampleSiteConfig } from '../site.config';
 
-function NotFoundPage({ site }: { site: SiteConfig }) {
+function NotFoundPage({ site }: NotFoundPageProps<ExampleSiteConfig>) {
   return (
     <Page
       title="Not Found"

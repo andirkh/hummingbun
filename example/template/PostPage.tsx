@@ -2,8 +2,17 @@ import { Prose, Badge } from 'kinu';
 import { absoluteUrl, excerpt, toISODate } from 'hummingbun';
 import type { PostPageProps } from 'hummingbun';
 import Page from './Page';
+import type { ExampleSiteConfig } from '../site.config';
+import type { TocEntry } from '../plugins/toc';
 
-function PostPage({ site, post, previous, next }: PostPageProps) {
+function PostPage({
+  site,
+  post,
+  previous,
+  next,
+}: PostPageProps<ExampleSiteConfig>) {
+  const toc = post.toc as TocEntry[] | undefined;
+
   return (
     <Page
       title={post.title}
@@ -37,6 +46,21 @@ function PostPage({ site, post, previous, next }: PostPageProps) {
               </div>
             )}
           </header>
+          {toc && toc.length > 0 && (
+            <nav class="post-toc" aria-label="On this page">
+              <p class="post-toc-title">On this page</p>
+              <ul class="post-toc-list">
+                {toc.map((item) => (
+                  <li
+                    key={item.id}
+                    class={`post-toc-item post-toc-depth-${item.depth}`}
+                  >
+                    <a href={`#${item.id}`}>{item.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <Prose
             class="post-content"
             dangerouslySetInnerHTML={{ __html: post.body }}

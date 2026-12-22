@@ -18,29 +18,50 @@ bun install
 
 ## Create Your Build Script
 
-In your `hummingbun.tsx`, declare your site's essence:
+In your `hummingbun.tsx`, compose the site from a base config and your own
+values, then pass templates and optional plugins:
 
-```typescript
+```ts
 import { hummingbunBuild } from "hummingbun";
 import Template from "./template";
+import { plugins } from "./plugins";
+import { siteConfig } from "./site.config";
+import { userConfig } from "./user.config";
 
-await hummingbunBuild(
-  {
-    title: "Your Site",
-    subtitle: "Your Story",
-    description: "Welcome to my corner of the web",
-    siteUrl: "https://your-domain.com",
-    contentDir: "content",
-    staticDir: "static",
-    distributionDir: "dist",
-  },
-  Template,
-);
+await hummingbunBuild({ ...siteConfig, ...userConfig }, Template, plugins);
 ```
+
+`SiteConfig` accepts extra fields, so `searchIndexUrl`, `repositoryUrl`, or any
+other project-specific value can flow through to templates and plugins. Keep
+the shared fields in one file and your own overrides in another; the object
+spread is the whole merge.
 
 ## Write Your Content
 
-Create markdown files in the `content/` directory. Each becomes a page.
+Create Markdown (`.md`) or MDX (`.mdx`) files in the `content/` directory. Each
+becomes a post or page. Frontmatter is optional, and custom frontmatter fields
+are preserved for templates and plugins.
+
+## Add Build-Time Power
+
+Plugins are the build-time extension point. They are plain objects with hooks
+that can transform content, render HTML, generate JSON, append CSS, or write
+extra files. Pass as many as you need as the third argument to
+`hummingbunBuild`:
+
+```ts
+await hummingbunBuild(site, Template, [
+  {
+    name: "my-site:search-index",
+    transformPost(post, ctx) {
+      // collect content while it loads
+    },
+    async buildEnd(ctx) {
+      await ctx.emitFile("search-index.json", "[]");
+    },
+  },
+]);
+```
 
 ## Deploy
 

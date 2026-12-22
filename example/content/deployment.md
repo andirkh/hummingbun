@@ -5,6 +5,7 @@ date: 2025-01-17
 type: page
 menu: main
 weight: 10
+toc: true
 ---
 
 Hummingbun produces plain HTML, CSS, JavaScript, and XML. Any static host can
@@ -64,8 +65,9 @@ echo "hummingbun.pouffer.com" > CNAME
 ```
 
 Change that line to your domain, and update `siteUrl` in `hummingbun.tsx` so
-canonical URLs, the sitemap, and Open Graph tags match. Keep the custom-domain
-setting in GitHub Pages pointed at the same host.
+canonical URLs, the sitemap, and Open Graph tags match. In this repository the
+example keeps its `siteUrl` in `example/site.config.ts`. Keep the
+custom-domain setting in GitHub Pages pointed at the same host.
 
 ## Scaffolded sites
 

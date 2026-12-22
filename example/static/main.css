@@ -237,6 +237,90 @@ a {
   line-height: 1.45;
 }
 
+/* ---------- Search island ---------- */
+
+.site-search {
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 0 0.2rem;
+}
+
+.site-search-island {
+  width: 100%;
+}
+
+.site-search-input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  color: var(--page-text);
+  background: var(--aubergine-terminal);
+  border: 1px solid var(--page-border);
+  border-radius: 0.45rem;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.site-search-input::placeholder {
+  color: var(--warm-grey);
+}
+
+.site-search-input:focus {
+  outline: none;
+  border-color: var(--ubuntu-orange);
+  box-shadow: 0 0 0 2px rgba(233, 84, 32, 0.2);
+}
+
+.site-search-results {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.35rem);
+  right: 0.2rem;
+  left: 0.2rem;
+  max-height: 22rem;
+  padding: 0.35rem;
+  overflow-y: auto;
+  background: var(--aubergine-dark);
+  border: 1px solid rgba(233, 84, 32, 0.45);
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.site-search-result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  color: var(--page-text);
+  text-decoration: none;
+  border-radius: 0.35rem;
+}
+
+.site-search-result:hover,
+.site-search-result:focus-visible {
+  background: rgba(119, 33, 111, 0.4);
+}
+
+.site-search-result-title {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.site-search-result-kind {
+  flex: none;
+  color: var(--warm-grey);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-search-status {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  color: var(--warm-grey);
+  font-size: 0.8rem;
+}
+
 .site-menu {
   display: flex;
   flex-direction: column;
@@ -352,6 +436,53 @@ a {
   color: var(--ubuntu-orange-light);
 }
 
+.post-toc {
+  margin: 0 0 2rem;
+  padding: 0.9rem 1.1rem;
+  background: rgba(48, 10, 36, 0.55);
+  border: 1px solid var(--page-border);
+  border-radius: 0.6rem;
+}
+
+.post-toc-title {
+  margin: 0 0 0.45rem;
+  color: var(--warm-grey);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.post-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-toc-item {
+  margin: 0.15rem 0;
+  font-size: 0.86rem;
+}
+
+.post-toc-depth-3 {
+  padding-left: 0.9rem;
+}
+
+.post-toc-depth-4 {
+  padding-left: 1.8rem;
+}
+
+.post-toc-item a {
+  color: var(--page-muted);
+  text-decoration: none;
+}
+
+.post-toc-item a:hover {
+  color: var(--ubuntu-orange-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .post-separator {
   opacity: 0.55;
 }
@@ -445,6 +576,65 @@ a {
   border: 0;
   font-size: 0.88rem;
   line-height: 1.6;
+}
+
+.post-content .code-block {
+  margin: 1.5rem 0;
+  overflow: hidden;
+  background: var(--aubergine-terminal);
+  border: 1px solid var(--page-border);
+  border-left: 3px solid var(--ubuntu-orange);
+  border-radius: 0.6rem;
+}
+
+.post-content .code-block-label {
+  padding: 0.45rem 1rem;
+  color: var(--warm-grey);
+  background: rgba(119, 33, 111, 0.25);
+  border-bottom: 1px solid var(--page-border);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.post-content .code-block pre {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.post-content .katex-display {
+  margin: 1.4rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.post-content .mdx-callout {
+  margin: 1.5rem 0;
+  padding: 1rem 1.15rem;
+  border-left: 3px solid var(--yaru-info);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: rgba(0, 122, 166, 0.14);
+}
+
+.post-content .mdx-callout-warn {
+  border-left-color: var(--yaru-warning);
+  background: rgba(249, 155, 17, 0.12);
+}
+
+.mdx-callout-title {
+  margin: 0 0 0.35rem;
+  color: var(--page-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mdx-callout-body > :last-child {
+  margin-bottom: 0;
 }
 
 .post-content blockquote {
@@ -848,6 +1038,11 @@ a {
   border-top: 1px solid var(--page-border);
   font-size: 0.85rem;
   text-align: center;
+}
+
+.site-footer-link {
+  color: var(--ubuntu-orange-light);
+  text-underline-offset: 3px;
 }
 
 /* ---------- Responsive ---------- */

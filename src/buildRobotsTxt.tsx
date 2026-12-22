@@ -1,7 +1,17 @@
 import { write } from 'bun';
-import type { SiteConfig } from './types';
+import type {
+  SiteConfig,
+  SiteConfigBase,
+  TextTransformer,
+} from './types';
 
-async function buildRobotsTxt({ site }: { site: SiteConfig }) {
+async function buildRobotsTxt<TSite extends SiteConfigBase = SiteConfig>({
+  site,
+  transform,
+}: {
+  site: TSite;
+  transform?: TextTransformer;
+}) {
   const aiUserAgents = [
     'GPTBot',
     'OAI-SearchBot',
@@ -19,7 +29,10 @@ async function buildRobotsTxt({ site }: { site: SiteConfig }) {
   const rules = aiUserAgents
     .map((userAgent) => `User-agent: ${userAgent}\nDisallow: /`)
     .join('\n\n');
-  const robots = `${rules}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`;
+  let robots = `${rules}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`;
+  if (transform) {
+    robots = await transform(robots);
+  }
   await write(`${site.distributionDir}/robots.txt`, robots);
 }
 

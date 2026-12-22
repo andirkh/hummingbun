@@ -1,6 +1,7 @@
 import { excerpt } from 'hummingbun';
 import type { PostListProps } from 'hummingbun';
 import Page from './Page';
+import type { ExampleSiteConfig } from '../site.config';
 
 function PostList({
   site,
@@ -10,7 +11,7 @@ function PostList({
   totalPages,
   basePath,
   canonicalUrl,
-}: PostListProps) {
+}: PostListProps<ExampleSiteConfig>) {
   const prefix = basePath ? `/${basePath}` : '';
   const pageUrl = (target: number) =>
     target === 1 ? `${prefix}/` : `${prefix}/page/${target}.html`;

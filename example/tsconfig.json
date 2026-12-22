@@ -11,5 +11,13 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["hummingbun.tsx", "islands.tsx", "template/**/*.tsx"]
+  "include": [
+    "hummingbun.tsx",
+    "islands.tsx",
+    "site.config.ts",
+    "user.config.ts",
+    "plugins/**/*.ts",
+    "components/**/*.tsx",
+    "template/**/*.tsx"
+  ]
 }

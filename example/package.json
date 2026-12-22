@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "hummingbun": "workspace:*",
+    "katex": "^0.19.1",
     "kinu": "^0.2.0",
     "preact": "^10.29.8",
     "preact-render-to-string": "^6.7.0"

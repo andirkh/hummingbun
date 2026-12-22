@@ -5,6 +5,7 @@ date: 2025-01-10
 type: page
 menu: main
 weight: 80
+toc: true
 ---
 
 Hummingbun is a small static site generator for Bun. It reads Markdown from a
@@ -38,6 +39,7 @@ my-site/
 ├── content/           # Markdown, one file per post or page
 ├── static/            # CSS and other assets copied into dist/
 ├── template/          # Preact templates
+├── plugins/           # Optional build-time plugins
 ├── hummingbun.tsx     # Site configuration + build entrypoint
 ├── .github/workflows/ # GitHub Pages deployment
 └── package.json
@@ -79,15 +81,26 @@ await hummingbunBuild(
     distributionDir: 'dist',
     kinuStylesheetPath: 'node_modules/kinu/dist/index.css',
     stylesheetPath: 'static/main.css',
+    useKinu: true,
     menu: [{ name: 'Home', url: '/' }],
     pageSize: 10,
   },
   Template,
+  [], // optional plugins
 );
 ```
 
 Then add the four templates described in [Templates](/templates.html). See
 [Configuration](/configuration.html) for every option.
+
+## Growing the site
+
+The configuration object is extensible: spread a shared base config with
+project-specific values. Content can be Markdown or MDX, frontmatter can carry
+custom fields, and build-time plugins can transform content, HTML, CSS, the
+sitemap, and more. Start with [Extending Hummingbun](/extending.html), then
+browse the [Plugins](/plugins.html) page and the example site in this
+repository.
 
 ## Commands
 
@@ -110,5 +123,12 @@ bun run typecheck  # type-check library and example
 - [Configuration](/configuration.html) — all site options.
 - [Content & Frontmatter](/content.html) — how Markdown becomes pages and
   posts.
+- [MDX & Components](/mdx.html) — import Preact components into content.
 - [Islands](/islands.html) — add client-side interactivity.
+- [Islands in Markdown & MDX](/islands-in-content.html) — pass props and
+  render islands inside articles.
+- [Extending Hummingbun](/extending.html) — compose config, content, and
+  templates.
+- [Plugins](/plugins.html) — build-time hooks for search, math, code, and
+  anything else.
 - [Deployment](/deployment.html) — publish to GitHub Pages.

@@ -1,6 +1,9 @@
 import Head from './Head';
 import { islandScriptFile } from 'hummingbun';
 import type { PageProps } from 'hummingbun';
+import type { ExampleSiteConfig } from '../site.config';
+import Island from '../components/Island';
+import Search from '../components/Search';
 
 function Page({
   title,
@@ -11,7 +14,7 @@ function Page({
   pageType,
   publishedTime,
   children,
-}: PageProps) {
+}: PageProps<ExampleSiteConfig>) {
   const siteUrl = site.siteUrl.replace(/\/$/, '');
   const currentPath =
     canonicalUrl && canonicalUrl.startsWith(siteUrl)
@@ -42,6 +45,15 @@ function Page({
               </a>
               <p class="site-subtitle">{site.subtitle}</p>
             </div>
+            <Island
+              class="site-search"
+              name="search"
+              component={Search}
+              props={{
+                src: site.searchIndexUrl,
+                placeholder: 'Search docs…',
+              }}
+            />
             <nav class="site-menu" aria-label="Documentation navigation">
               <span class="site-menu-label">Documentation</span>
               {site.menu.map((item) => (
@@ -63,7 +75,13 @@ function Page({
           <div class="site-content">
             {children}
             <footer class="site-footer">
-              <p>{site.copyright}</p>
+              <p>
+                {site.copyright}
+                {' · '}
+                <a class="site-footer-link" href={site.repositoryUrl}>
+                  Source
+                </a>
+              </p>
             </footer>
           </div>
         </div>

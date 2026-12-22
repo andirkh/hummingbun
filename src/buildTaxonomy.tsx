@@ -1,21 +1,31 @@
 import render from 'preact-render-to-string';
 
-import type { Post, SiteConfig, TemplateConfig } from './types';
+import type {
+  HtmlInfo,
+  HtmlTransformer,
+  Post,
+  SiteConfig,
+  SiteConfigBase,
+  TemplateConfig,
+} from './types';
 import { write } from 'bun';
+import { assertSafeRelativePath } from './paths';
 import writePaginated from './writePaginated';
 
-async function buildTaxonomy({
+async function buildTaxonomy<TSite extends SiteConfigBase = SiteConfig>({
   site,
   templates,
   posts,
   label,
   key,
+  transformHtml,
 }: {
-  site: SiteConfig;
-  templates: TemplateConfig;
+  site: TSite;
+  templates: TemplateConfig<TSite>;
   posts: Post[];
   label: 'categories' | 'tags';
   key: 'categories' | 'tags';
+  transformHtml?: HtmlTransformer;
 }) {
   const map = new Map<string, Post[]>();
   for (const post of posts) {
@@ -25,18 +35,22 @@ async function buildTaxonomy({
     }
   }
   for (const [name, group] of map) {
+    // Taxonomy names come from frontmatter and become output directory
+    // segments. Reject traversal before they reach the filesystem.
+    assertSafeRelativePath(name, `${label} taxonomy name`);
     await writePaginated({
       site,
       templates,
       basePath: `${label}/${name}`,
       title: name,
       items: group,
+      transformHtml,
     });
   }
 
   const names = [...map.keys()].sort();
 
-  const indexHtml =
+  let indexHtml =
     '<!doctype html>' +
     render(
       <templates.TaxonomyTemplate
@@ -45,6 +59,18 @@ async function buildTaxonomy({
         names={[...map.keys()].sort()}
       />,
     );
+
+  if (transformHtml) {
+    const info: HtmlInfo = {
+      path: `${label}/index.html`,
+      kind: 'taxonomy',
+      label,
+      names,
+      title: label,
+    };
+    indexHtml = await transformHtml(indexHtml, info);
+  }
+
   await write(`${site.distributionDir}/${label}/index.html`, indexHtml);
 
   return names;

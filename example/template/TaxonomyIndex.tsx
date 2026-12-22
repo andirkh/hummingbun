@@ -1,7 +1,12 @@
-import type { SiteConfig, TaxonomyIndexProps } from 'hummingbun';
+import type { TaxonomyIndexProps } from 'hummingbun';
 import Page from './Page';
+import type { ExampleSiteConfig } from '../site.config';
 
-function TaxonomyIndex({ site, label, names }: TaxonomyIndexProps) {
+function TaxonomyIndex({
+  site,
+  label,
+  names,
+}: TaxonomyIndexProps<ExampleSiteConfig>) {
   const heading = label.charAt(0).toUpperCase() + label.slice(1);
   const noun = label === 'categories' ? 'category' : 'tag';
 

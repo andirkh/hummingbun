@@ -5,6 +5,7 @@ date: 2025-01-14
 type: page
 menu: main
 weight: 40
+toc: true
 ---
 
 An island is a small Preact component that is mounted in the browser on an
@@ -92,14 +93,18 @@ The inner HTML is a static fallback. When the client script runs,
 `mountIslands` renders the Preact component into the element and replaces the
 fallback.
 
-This page renders the live example from `example/islands.tsx`:
+This page renders the live Counter island from `example/components/Counter.tsx`
+(registered in `example/islands.tsx`):
 
 <div class="island-demo" data-island="counter" data-props='{"start": 4, "step": 2}'>
   <button type="button" disabled>Loading counter island…</button>
 </div>
 
 Try the buttons. The rest of the page is plain HTML; only the counter is
-interactive.
+interactive. This page is a `.md` file, so the props travel in `data-props` as
+JSON instead of being passed by an import. See
+[Islands in Markdown & MDX](/islands-in-content.html) for importing components
+in `.mdx` and for the full props rules.
 
 ## Frontmatter metadata
 
@@ -116,6 +121,41 @@ This is exposed to templates as `post.island`. Core does not render island
 markup from it; use it when a template needs to choose a wrapper, pick a
 client script, or display metadata.
 
+## Build-time data for islands
+
+Islands become much more useful when the build prepares their data. The
+example site does this in three pieces:
+
+1. The **search plugin** collects every post and page in `transformPost` and
+   writes `dist/search-index.json` with `ctx.emitFile` in `buildEnd`. See
+   [Plugins](/plugins.html).
+2. `site.searchIndexUrl` is a custom config field that holds the URL of that
+   JSON file. The template passes it to the island as JSON props:
+
+   ```tsx
+   <Island
+     class="site-search"
+     name="search"
+     component={Search}
+     props={{
+       src: site.searchIndexUrl,
+       placeholder: 'Search docs…',
+     }}
+   />
+   ```
+
+3. The client entrypoint registers a `search` component, reads the `src`
+   prop, and fetches the index lazily when the field receives focus. Type into
+   the search box in the sidebar to try it.
+
+The key split is that the plugin runs at build time and the island runs in the
+browser. The island receives a small JSON prop pointing at a larger generated
+artifact; it does not need to know how the index was produced.
+
+A plugin can also add island entrypoints through its `islands` hook. The hook
+runs before templates render, so `site.islandEntrypoints` already contains the
+final list when `Page.tsx` emits script tags.
+
 ## Notes and limits
 
 - `mountIslands` uses Preact's `render`, not `hydrate`. The markup inside
@@ -124,6 +164,8 @@ client script, or display metadata.
   you inject new elements later; already-mounted elements are skipped.
 - The script is loaded on every page that uses the example `Page.tsx`. Keep
   entrypoints small, or make the script tag conditional in your own template.
-- Only the browser bundle is built. Server-side rendering of island components
-  is up to your template.
+- The browser bundle is built separately. The example `Island` wrapper renders
+  a build-time fallback and serializes the same props into `data-props`.
 - `data-props` must be a JSON object. Arrays and primitives are ignored.
+- The example loads its island script on every page and the search field
+  fetches `search-index.json` only after the first interaction.

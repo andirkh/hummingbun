@@ -1,10 +1,10 @@
 import type { ComponentChildren } from "preact";
-import type { SiteConfig } from "./SiteConfig";
+import type { SiteConfig, SiteConfigBase } from "./SiteConfig";
 
-type PageProps = {
+type PageProps<TSite extends SiteConfigBase = SiteConfig> = {
   title: string;
   description?: string;
-  site: SiteConfig;
+  site: TSite;
   canonicalUrl?: string;
   imageUrl?: string;
   pageType?: "website" | "article";

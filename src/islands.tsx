@@ -38,7 +38,9 @@ function mountIslands(registry: IslandRegistry, root: ParentNode = document) {
     const name = element.dataset.island;
     if (!name) continue;
 
-    const Island = registry[name];
+    const Island = Object.prototype.hasOwnProperty.call(registry, name)
+      ? registry[name]
+      : undefined;
     if (!Island) {
       console.warn(
         `[hummingbun] Unknown island "${name}". Registered islands: ${

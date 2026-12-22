@@ -1,6 +1,7 @@
 import { hummingbunBuild } from 'hummingbun';
 import Template from './template';
 
+// The optional third argument is an array of build-time plugins.
 await hummingbunBuild(
   {
     title: '$PROJECT_NAME',

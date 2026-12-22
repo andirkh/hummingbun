@@ -1,15 +1,18 @@
 ---
 title: Content & Frontmatter
-description: Markdown fields, posts, pages, drafts, taxonomies, and pagination.
+description: Markdown, MDX, custom frontmatter, posts, pages, drafts, taxonomies, and pagination.
 date: 2025-01-12
 type: page
 menu: main
 weight: 60
+toc: true
 ---
 
-Every Markdown file in `contentDir` becomes either a post or a standalone
-page. The file path relative to `contentDir`, without `.md`, is used as the
-slug. For example, `content/notes/hello.md` becomes `/notes/hello.html`.
+Every file in `contentDir` whose extension is listed in `contentExtensions`
+becomes a post or a standalone page. The default extensions are `.md` and
+`.mdx`. The file path relative to `contentDir`, without its extension, is used
+as the slug. For example, `content/notes/hello.md` becomes
+`/notes/hello.html`.
 
 ## Frontmatter
 
@@ -28,11 +31,16 @@ draft: false
 ---
 
 Body content goes here. It is converted to HTML with
-`Bun.markdown.html`.
+`Bun.markdown.html` (or compiled as MDX for `.mdx` files).
 ```
 
 If the frontmatter block contains an `=` character it is parsed as TOML
 instead. YAML is the more common choice.
+
+Frontmatter is optional. A file with no `---` block is still rendered; its
+title defaults to the slug and its whole body is used as content. This is
+handy for quick notes and for content that is generated or transformed by a
+plugin.
 
 ## Supported fields
 
@@ -51,6 +59,45 @@ instead. YAML is the more common choice.
 | `menu` | `"main"` | On a page, adds the page to the site menu. |
 | `weight` | `number` | Menu ordering for pages; higher values come first. |
 | `island` | `string` | Exposed to templates as `post.island`. |
+
+## Custom frontmatter
+
+Any frontmatter key that is not in the core table is preserved:
+
+```md
+---
+title: Custom fields
+toc: true
+search: false
+series: extensibility
+---
+
+This page uses a custom `toc` field.
+```
+
+Custom fields are available in two places:
+
+- `post.frontmatter` contains the full parsed object.
+- Each custom key is also copied onto the `Post` as a top-level property, so
+  `post.toc` and `post.series` exist as well.
+
+Core and control keys are reserved and are not copied as extra post
+properties: `title`, `date`, `slug`, `body`, `description`, `image`,
+`authorAvatar`, `category`, `categories`, `tags`, `draft`, `type`, `isPage`,
+`menu`, `weight`, `island`, `readingTime`, `menuName`, `menuWeight`, and
+`frontmatter`. Use `post.frontmatter` if you need the raw values of those
+keys.
+
+Because the post type is open, templates can read custom fields directly. A
+typed cast keeps the template honest:
+
+```tsx
+const toc = post.toc as TocEntry[] | undefined;
+```
+
+The example site uses this pattern. `toc: true` opts into the TOC plugin,
+`search: false` opts a page out of the search index, and both are ordinary
+frontmatter fields with no core changes. See [Plugins](/plugins.html).
 
 ## Posts vs pages
 
@@ -85,11 +132,58 @@ draft: true
 Draft files are skipped before any HTML is generated. They are not counted in
 pagination or sitemaps.
 
+## Markdown and MDX
+
+`.md` bodies are rendered with `Bun.markdown.html`. `.mdx` bodies are compiled
+with `@mdx-js/mdx` and rendered with Preact's JSX runtime. MDX supports JSX,
+imports, and expressions; imports resolve relative to the content file. The
+compiled output is static HTML, so no MDX runtime is shipped.
+`@mdx-js/mdx` is already a dependency of Hummingbun, so no extra install is
+needed.
+
+```mdx
+---
+title: A mixed page
+---
+
+import Callout from '../components/Callout.tsx';
+
+<Callout title="Hello">This is a Preact component.</Callout>
+```
+
+Set `contentExtensions` in the site config to add extensions. Any extension
+other than `.mdx` is treated as Markdown:
+
+```ts
+await hummingbunBuild(
+  { ...siteConfig, contentExtensions: ['.md', '.mdx', '.markdown'] },
+  Template,
+);
+```
+
+See [MDX & Components](/mdx.html), [Islands in Markdown & MDX](/islands-in-content.html),
+and [Extending](/extending.html).
+
+## Trust and safety
+
+Hummingbun treats content, templates, and plugins as trusted build-time code.
+
+- Markdown keeps raw HTML. Scripts, iframes, or event handlers in content are
+  written to the page.
+- MDX is evaluated during the build. It can import modules and run JavaScript.
+- Plugins run during the build with your process's file access.
+- `post.body` is inserted into templates as HTML, not sanitized.
+- Island props and emitted files such as `search-index.json` are public in the
+  final site.
+
+Do not build content or plugins from untrusted authors without sanitizing them
+first. Never put secrets in content, config, or island props.
+
 ## Markdown and raw HTML
 
-Bodies are rendered with `Bun.markdown.html`. Raw HTML in Markdown is preserved,
-which is how the island markup on the [Islands](/islands.html) page is added.
-Tables, fenced code blocks, lists, and links are supported.
+Bodies are rendered with `Bun.markdown.html` (for `.md`). Raw HTML in Markdown
+is preserved, which is how the island markup on the [Islands](/islands.html)
+page is added. Tables, fenced code blocks, lists, and links are supported.
 
 Hummingbun also derives:
 
