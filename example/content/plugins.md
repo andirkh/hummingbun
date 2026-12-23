@@ -284,13 +284,14 @@ wrapped by this plugin during the build.
 
 ### LaTeX math
 
-`math.ts` renders `$...$` and `$$...$$` with KaTeX. It uses four hooks:
-`transformMarkdown` replaces TeX with plain placeholders before Markdown or
-MDX parses the file, `transformBody` restores the placeholder to KaTeX HTML,
-`styles` appends KaTeX's stylesheet, and `buildEnd` emits the KaTeX WOFF2
-fonts through `ctx.emitFile`. The placeholder step keeps TeX braces away from
-MDX expressions and stops Markdown from interpreting TeX punctuation, so the
-same math works in both `.md` and `.mdx`.
+`math.ts` renders `$...$` and `$$...$$` with KaTeX. It uses five hooks:
+`buildStart` resets its math counter and placeholder map, `transformMarkdown`
+replaces TeX with plain placeholders before Markdown or MDX parses the file,
+`transformBody` restores the placeholder to KaTeX HTML, `styles` appends
+KaTeX's stylesheet, and `buildEnd` emits the KaTeX WOFF2 fonts through
+`ctx.emitFile`. The placeholder step keeps TeX braces away from MDX
+expressions and stops Markdown from interpreting TeX punctuation, so the same
+math works in both `.md` and `.mdx`.
 
 Inline math: $e^{i\pi} + 1 = 0$.
 
@@ -300,10 +301,11 @@ $$
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
 $$
 
-The plugin is imported as a normal build-time dependency and runs once per
-content file. Its CSS is concatenated into the generated stylesheet (or
-`filenames.styles`), and its fonts are written to `dist/fonts/`. No math
-runtime is shipped to the browser; the output is HTML plus CSS.
+The plugin is imported as a normal build-time dependency; its content transforms
+run once per file, while its CSS and font steps run once per build. Its CSS is
+concatenated into the generated stylesheet (or `filenames.styles`), and its
+fonts are written to `dist/fonts/`. No math runtime is shipped to the browser;
+the output is HTML plus CSS.
 
 ## Extending the pipeline
 

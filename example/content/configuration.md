@@ -12,9 +12,9 @@ toc: true
 `TemplateConfig` object, and an optional array of plugins. Paths are resolved
 relative to the current working directory, so run the build from the site root.
 
-A basic site only needs the core fields below. Everything else is optional and
-is covered in the [Advanced section](/introduction-to-advanced.html) when you
-need it.
+A basic site needs the core fields below, plus `kinuStylesheetPath` unless it
+sets `useKinu: false`. Everything else is optional and is covered in the
+[Advanced section](/introduction-to-advanced.html) when you need it.
 
 `SiteConfig` is extensible. Extra keys are valid and are passed to templates
 and plugins; use the generic form, `SiteConfig<{ ... }>`, when you want those
@@ -123,7 +123,7 @@ directory where you run the build.
 
 | Field | Default | Notes |
 | --- | --- | --- |
-| `urlStyle` | `"flat"` | `flat` writes `<slug>.html`; `directory` writes `<slug>/index.html`. Menu and sitemap URLs follow the same style. |
+| `urlStyle` | `"flat"` | `flat` writes `<slug>.html`; `directory` writes `<slug>/index.html`. Menu links and sitemap entry URLs follow the same style. |
 | `filenames.styles` | `"styles.css"` | Generated stylesheet path, relative to `distributionDir`. |
 | `filenames.notFound` | `"404.html"` | Generated 404 path. |
 | `filenames.sitemap` | `"sitemap.xml"` | Generated sitemap path. |
@@ -143,9 +143,10 @@ Filenames are relative to `distributionDir`, may contain subdirectories, and
 are validated against path traversal. The robots file points at the configured
 sitemap filename, and templates can resolve the same names with
 `outputFileName(site, 'styles')` (or `'notFound'`, `'sitemap'`,
-`'robotsTxt'`). Use `entryUrl(post.slug, site)` for entry links and
-`listingUrl(basePath)` for listing links so they follow `urlStyle`. The full
-output tree is described in [Generated Output & SEO](/site-output.html).
+`'robotsTxt'`). Use `entryUrl(post.slug, site)` for entry links so they follow
+`urlStyle`. Use `listingUrl(basePath)` for listing links; listings and taxonomy
+pages always use directory-style URLs with a trailing slash. The full output
+tree is described in [Generated Output & SEO](/site-output.html).
 
 ## How menu entries are collected
 
