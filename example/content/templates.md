@@ -1,10 +1,10 @@
 ---
 title: Templates
-description: The template components, their props, per-entry selection, and the Page shell.
+description: The template components, their props, and the Page shell.
 date: 2025-01-13
 type: page
 menu: main
-weight: 50
+weight: 70
 toc: true
 ---
 
@@ -18,7 +18,7 @@ components to the generated pages.
 | `PostListTemplate` | `PostListProps<TSite>` | Main listing, collection listings, and paginated taxonomy listings. |
 | `TaxonomyTemplate` | `TaxonomyIndexProps<TSite>` | Enabled taxonomy indexes such as `categories/index.html`. |
 | `NotFoundTemplate` | `NotFoundPageProps<TSite>` | Optional. The 404 page. Omit it or set `generate404: false` to skip. |
-| `entryTemplates` | `Record<string, ComponentType<PostPageProps<TSite>>>` | Optional named templates selected by `template` frontmatter. |
+| `entryTemplates` | `Record<string, ComponentType<PostPageProps<TSite>>>` | Optional named templates. See [Extending Hummingbun](/extending.html#named-templates). |
 
 ## Wiring templates up
 
@@ -32,7 +32,6 @@ import PostList from './PostList';
 import PostPage from './PostPage';
 import StaticPage from './StaticPage';
 import TaxonomyIndex from './TaxonomyIndex';
-import LandingTemplate from './LandingTemplate';
 
 const Template: TemplateConfig<ExampleSiteConfig> = {
   PostTemplate: PostPage,
@@ -40,9 +39,6 @@ const Template: TemplateConfig<ExampleSiteConfig> = {
   PostListTemplate: PostList,
   TaxonomyTemplate: TaxonomyIndex,
   NotFoundTemplate: NotFoundPage,
-  entryTemplates: {
-    landing: LandingTemplate,
-  },
 };
 
 export default Template;
@@ -53,34 +49,20 @@ contract. `TemplateConfig` without a type parameter defaults to the open
 `SiteConfig`, so extra fields are still readable through the index signature,
 just not typed. The example site declares `ExampleSiteConfig` in
 `site.config.ts` and uses it here, in every template, and in the plugin array.
+See [Extending Hummingbun](/extending.html#2-type-custom-config-through-templates)
+for typing custom config fields.
 
-## Choosing a template per entry
+## Which template is used
 
-There are three layers, from least to most dynamic:
+1. **Posts** use `PostTemplate`.
+2. **Pages** use `PageTemplate` when present, otherwise `PostTemplate`.
+3. **Listings** use `PostListTemplate`; taxonomy indexes use
+   `TaxonomyTemplate`; the 404 page uses `NotFoundTemplate` when supplied.
 
-1. **Default by kind** — posts use `PostTemplate`; pages use `PageTemplate`
-   when present and otherwise fall back to `PostTemplate`.
-2. **Frontmatter selection** — a file with `template: landing` uses the
-   component registered under `entryTemplates.landing`. A missing named
-   template throws a descriptive error.
-3. **Plugin selection** — the `resolveTemplate` hook receives the currently
-   selected component and the entry context (`post`, `isPage`, `templateName`,
-   `collection`, `defaultTemplate`) and may return a replacement component.
-   Hooks chain in plugin order; returning `undefined` keeps the current one.
-
-This keeps a landing page or gallery layout out of the shared post template:
-
-```ts
-const plugin = definePlugin({
-  name: 'site:landing',
-  resolveTemplate(template, ctx) {
-    if (ctx.post.frontmatter.landing === true) {
-      return LandingTemplate;
-    }
-    return template;
-  },
-});
-```
+Collections and named templates add one more layer: `template` frontmatter can
+select an entry from `entryTemplates`, and plugins can choose a component with
+the `resolveTemplate` hook. Both are described in
+[Extending Hummingbun](/extending.html#named-templates).
 
 ## Props
 
@@ -124,33 +106,6 @@ Only `site` is passed. The template is optional: when it is missing or
 `generate404` is `false`, the build skips both rendering and writing the 404
 file. Its output path is configurable via `filenames.notFound`.
 
-## Custom config fields in templates
-
-`PageProps<TSite>` exposes the whole site object. A template typed with
-`PageProps<ExampleSiteConfig>` can read a custom `repositoryUrl` or
-`searchIndexUrl` without a cast:
-
-```tsx
-import type { PageProps } from 'hummingbun';
-import type { ExampleSiteConfig } from '../site.config';
-
-function Page({ site, children }: PageProps<ExampleSiteConfig>) {
-  return (
-    <html>
-      <body>
-        <a href={site.repositoryUrl}>Source</a>
-        {children}
-      </body>
-    </html>
-  );
-}
-```
-
-The same generic is available on `PostPageProps`, `PostListProps`,
-`TaxonomyIndexProps`, and `NotFoundPageProps`. For plugin-generated post
-fields such as `post.toc`, cast the field to its plugin-defined type or use a
-small helper.
-
 ## The `Page` shell
 
 The demo keeps shared HTML, head, the left documentation sidebar, footer, and
@@ -160,8 +115,9 @@ Google site verification.
 
 `Page` receives `PageProps<ExampleSiteConfig>`. The example renders:
 
-- `site.menu` as a vertical sidebar on desktop (a wrapped row on narrow
-  screens), highlighting the link matching the current `canonicalUrl`.
+- `site.menu` as a vertical sidebar on desktop; on narrow screens the same
+  navigation opens as a right-side drawer with a close button and search box at
+  the top, highlighting the link matching the current `canonicalUrl`.
 - A search box rendered through the example `Island` wrapper with the `search`
   component. Its URL comes from the custom `site.searchIndexUrl` config field
   and the index is emitted by the search plugin.
@@ -204,35 +160,14 @@ import { Prose, Badge } from 'kinu';
 
 Kinu's stylesheet is included before your site CSS in `dist/styles.css`.
 Override Kinu tokens or classes in `static/main.css`. To build without Kinu,
-set `useKinu: false`; see [Configuration](/configuration.html#kinu). If you
-also omit `stylesheetPath`, the build skips emitting a stylesheet unless a
-`styles` hook generates CSS.
+set `useKinu: false`; see [Configuration](/configuration.html#styles-with-kinu).
+If you also omit `stylesheetPath`, the build skips emitting a stylesheet until
+a `styles` plugin hook generates CSS.
 
-## Plugin HTML transforms
+## Going further
 
-Template rendering produces the complete HTML document. Plugin
-`transformHtml` hooks then run in order on every document, with the output
-`path`, document `kind` (`post`, `page`, `collection`, `listing`, `taxonomy`,
-or `not-found`), and related post(s) in the hook context. That is the right
-place to inject markup around the page, rewrite links, or add a banner. The
-example's content plugins instead use `transformBody`, which runs before the
-template and only sees the rendered body.
-
-## Adding an island script tag
-
-The example `Page.tsx` does this for every configured entrypoint:
-
-```tsx
-import { islandScriptFile } from 'hummingbun';
-
-{(site.islandEntrypoints ?? []).map((entrypoint) => (
-  <script
-    key={entrypoint}
-    type="module"
-    src={`/${islandScriptFile(entrypoint)}`}
-  />
-))}
-```
-
-Leave `islandEntrypoints` empty or undefined and no script tags are rendered.
-A plugin's `islands` hook can adjust this list before templates render.
+- [Extending Hummingbun](/extending.html) — named templates, plugin template
+  selection, and typed custom config.
+- [Plugins](/plugins.html) — `transformHtml` and other hooks that can alter
+  rendered documents.
+- [Islands](/islands.html) — adding client scripts and island markup.

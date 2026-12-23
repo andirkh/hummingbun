@@ -8,4 +8,33 @@ import type { ExampleSiteConfig } from './site.config';
 export const userConfig = {
   searchIndexUrl: '/search-index.json',
   repositoryUrl: 'https://github.com/andirkh/hummingbun',
-} satisfies Pick<ExampleSiteConfig, 'searchIndexUrl' | 'repositoryUrl'>;
+  docsNav: [
+    {
+      title: 'Basics',
+      slugs: [
+        'getting-started',
+        'configuration',
+        'content',
+        'templates',
+        'deployment',
+      ],
+    },
+    {
+      title: 'Advanced',
+      slugs: [
+        'introduction-to-advanced',
+        'extending',
+        'plugins',
+        'content-organization',
+        'mdx',
+        'islands',
+        'islands-in-content',
+        'site-output',
+        'api-reference',
+      ],
+    },
+  ],
+} satisfies Pick<
+  ExampleSiteConfig,
+  'searchIndexUrl' | 'repositoryUrl' | 'docsNav'
+>;

@@ -1,12 +1,15 @@
 ---
 title: Plugins
-description: Build-time hooks that extend every step of hummingbunBuild.
+description: Advanced build-time hooks that extend every step of hummingbunBuild.
 date: 2025-02-03
 type: page
 menu: main
-weight: 34
+weight: 45
 toc: true
 ---
+
+You do not need plugins to build a basic site. They are the advanced, optional
+way to run build-time code at each step of the pipeline.
 
 A plugin is a plain object with a name and any combination of build-time
 hooks. Plugins run during the build, not in the browser. They receive the
@@ -179,7 +182,7 @@ Guard any output that should only contain published entries with
 
 ## Recipes from the example site
 
-The example site ships four small plugins. Each one is a real file in
+The example site ships five small plugins. Each one is a real file in
 `example/plugins/`.
 
 ### Table of contents from custom frontmatter
@@ -247,9 +250,16 @@ registered in `example/islands.tsx`, rendered by the page shell, and imported
 with props in `content/islands-in-content.mdx`. See
 [Islands in Markdown & MDX](/islands-in-content.html) for the props pattern.
 
-### Labelled code blocks
+### Syntax highlighting and labelled code blocks
 
-`code-blocks.ts` uses `transformBody` to wrap each `<pre><code>` block in a
+`syntax-highlight.ts` uses `transformBody` to color fenced code blocks before
+`code-blocks.ts` wraps them. It reads the language from the Markdown fence,
+decodes the HTML entities in the code, and runs `highlight.js` with aliases for
+common languages such as `ts`, `tsx`, `sh`, `yml`, `html`, and `toml`. The
+result is ordinary `<span>` markup; only text colors are added, so the
+code-block background stays in CSS.
+
+`code-blocks.ts` runs next and wraps each highlighted `<pre><code>` block in a
 `<figure>` with a language label:
 
 ```ts
@@ -320,7 +330,7 @@ definePlugin({
 
 For site-wide parser or delimiter changes, use the
 `frontmatter: { format, delimiters, parse, detect }` config options instead.
-See [Content & Frontmatter](/content.html#frontmatter-parser).
+See [Extending Hummingbun](/extending.html#custom-frontmatter-parser).
 
 ### Custom Markdown and MDX renderers
 

@@ -1,12 +1,15 @@
 ---
 title: Islands
-description: Add client-side Preact interactivity to selected parts of static pages.
+description: Advanced client-side Preact interactivity for selected parts of static pages.
 date: 2025-01-14
 type: page
 menu: main
-weight: 40
+weight: 30
 toc: true
 ---
+
+Islands are optional. A site with only static pages does not need any client
+JavaScript.
 
 An island is a small Preact component that is mounted in the browser on an
 otherwise static page. Hummingbun does not hydrate pages automatically: it
@@ -178,7 +181,7 @@ definePlugin({
 });
 ```
 
-See [Configuration](/configuration.html#islands-and-build-overrides) and
+See [Configuration](/configuration.html) and
 [Plugins](/plugins.html#post-processing-bundled-island-javascript).
 
 ## Notes and limits

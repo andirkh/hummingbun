@@ -94,9 +94,12 @@ bun run build
 
 ## Example and docs
 
-The `example/` directory is a complete site that documents configuration,
-content, MDX, templates, islands, extending, plugins, generated output, the
-API, deployment, and the v2.1.0 changelog. It includes a guide to importing
+The `example/` directory is a complete site whose documentation starts with a
+basic path (getting started, configuration, content, templates, deployment)
+and then moves to advanced topics, starting with a gentle introduction to what
+collections, MDX, plugins, and islands make possible. The advanced pages cover
+extending, plugins, collections, taxonomies, MDX, islands, generated output,
+and the API. It also includes the v2.1.0 changelog and a guide to importing
 components and passing props to islands inside Markdown and MDX content. It is
 deployed to
 [hummingbun.pouffer.com](https://hummingbun.pouffer.com).

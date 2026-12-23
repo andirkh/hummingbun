@@ -1,12 +1,17 @@
 ---
 title: Extending Hummingbun
-description: Compose configuration, content formats, templates, and plugins without forking the core.
+description: Advanced overview of configuration, content formats, templates, and plugins.
 date: 2025-02-02
 type: page
 menu: main
-weight: 35
+weight: 50
 toc: true
 ---
+
+You do not need anything on this page to build a basic site. It is the map for
+when Markdown, a few templates, and the defaults are no longer enough. If you
+would like the gentler tour first, start with
+[Introduction to Advanced](/introduction-to-advanced.html).
 
 The core build is intentionally small. Everything a site needs to become
 different is layered on top in this order:
@@ -20,6 +25,16 @@ different is layered on top in this order:
 
 Each layer is optional. A site with only Markdown and a few templates works
 without touching the others.
+
+The Advanced pages cover each layer in detail:
+
+- [Collections, Sorting & Taxonomies](/content-organization.html)
+- [MDX & Components](/mdx.html)
+- [Islands](/islands.html) and
+  [Islands in Markdown & MDX](/islands-in-content.html)
+- [Plugins](/plugins.html)
+- [Generated Output & SEO](/site-output.html)
+- [API Reference](/api-reference.html)
 
 ## 1. Compose the site config
 
@@ -119,7 +134,7 @@ and `NotFoundPageProps<TSite>` follow the same pattern. Plugin hook contexts
 are generic as well, so a reusable plugin can declare the site fields it
 needs. See [Templates](/templates.html) for the full prop contracts.
 
-### Separate page and named templates
+### Named templates
 
 `TemplateConfig` accepts an optional `PageTemplate` that falls back to
 `PostTemplate`. Named templates live in `entryTemplates` and are selected with
@@ -138,9 +153,31 @@ const Template: TemplateConfig<ExampleSiteConfig> = {
 };
 ```
 
-A `resolveTemplate` plugin hook can choose a component dynamically per entry
-when frontmatter is not enough. The hook receives the entry context and the
-currently selected template.
+Template selection has three layers, from least to most dynamic:
+
+1. **Default by kind** — posts use `PostTemplate`; pages use `PageTemplate`
+   when present and otherwise fall back to `PostTemplate`.
+2. **Frontmatter selection** — a file with `template: landing` uses the
+   component registered under `entryTemplates.landing`. A missing named
+   template throws a descriptive error.
+3. **Plugin selection** — the `resolveTemplate` hook receives the currently
+   selected component and the entry context (`post`, `isPage`, `templateName`,
+   `collection`, `defaultTemplate`) and may return a replacement component.
+   Hooks chain in plugin order; returning `undefined` keeps the current one.
+
+This keeps a landing page or gallery layout out of the shared post template:
+
+```ts
+const plugin = definePlugin({
+  name: 'site:landing',
+  resolveTemplate(template, ctx) {
+    if (ctx.post.frontmatter.landing === true) {
+      return LandingTemplate;
+    }
+    return template;
+  },
+});
+```
 
 ## 3. Turn Kinu off and choose your CSS source
 
@@ -212,14 +249,15 @@ await hummingbunBuild(
 This is how to add math, footnotes, or syntax highlighting without
 post-processing HTML strings. Plugins can also intercept per file with
 `renderMarkdown` and `renderMdx` hooks. See
-[Content & Frontmatter](/content.html#markdown-and-mdx) and
-[Plugins](/plugins.html).
+[Content & Frontmatter](/content.html) and [Plugins](/plugins.html).
 
 MDX supports JSX, imports, and expressions. See [MDX & Components](/mdx.html)
 for a working example. The example site's `mdx.mdx` page imports a Preact
 component and is rendered to static HTML during the build.
 
 ## 5. Make frontmatter yours
+
+### Custom frontmatter
 
 Extra frontmatter keys are kept. They are available in `post.frontmatter` and
 copied onto the post as top-level properties, so a template can read
@@ -236,12 +274,29 @@ series: extensibility
 
 Core fields keep their parsed meaning; unknown keys are passed through. In
 the example site the TOC plugin reads `toc`, and the search plugin checks
-`search`. See [Content & Frontmatter](/content.html) for the full field list
-and the reserved names.
+`search`. See [Content & Frontmatter](/content.html) for the core field list.
 
-The frontmatter parser itself is extensible. Use `frontmatter.delimiters` for
-a different marker, `frontmatter.parse` for a custom parser, or a plugin's
-`parseFrontmatter` hook:
+Core and control keys are reserved and are not copied as extra post
+properties: `title`, `date`, `slug`, `body`, `description`, `image`,
+`authorAvatar`, `category`, `categories`, `tags`, `draft`, `type`, `isPage`,
+`collection`, `template`, `menu`, `weight`, `island`, `readingTime`, `menuName`,
+`menuWeight`, and `frontmatter`. Use `post.frontmatter` if you need the raw
+values of those keys.
+
+### Custom frontmatter parser
+
+The parser is configurable and hookable:
+
+- `site.frontmatter.delimiters` accepts a string (`"+++"`) or
+  `{ open, close }`. The default is `---`.
+- `site.frontmatter.format` is `"auto"` (default), `"yaml"`, or `"toml"`.
+- `site.frontmatter.parse` can replace splitting/parsing with a custom
+  `(source, context) => { frontmatter, body } | undefined` function.
+- `site.frontmatter.detect` is an optional delimiter check. Returning `false`
+  treats the entire source as the body.
+- The `parseFrontmatter` plugin hook runs before the configured parser and
+  receives the raw source plus the content context. The first non-`undefined`
+  result wins.
 
 ```ts
 await hummingbunBuild(
@@ -261,7 +316,12 @@ await hummingbunBuild(
 
 The built-in parser tries YAML first and falls back to TOML when the block is
 not a YAML mapping, so YAML query-string values like `?ref=twitter` no longer
-trigger TOML mode. See [Content & Frontmatter](/content.html#frontmatter-parser).
+trigger TOML mode.
+
+The package also exports `parseFrontmatter(source, options)`,
+`parseFrontmatterBlock(block, format)`, and `splitFrontmatter(source, delimiters)`
+for custom parsers that want to reuse the built-in behavior. See
+[Plugins](/plugins.html#custom-frontmatter-parser).
 
 ## 6. Add collections, taxonomy, and sorting
 
@@ -304,7 +364,7 @@ await hummingbunBuild(
 `taxonomies: []` disables taxonomy generation entirely. Plugins can register
 new taxonomies and collections with hooks, reorder entries with `sort`, and
 choose templates with `resolveTemplate`. See
-[Content & Frontmatter](/content.html#collections) and
+[Collections, Sorting & Taxonomies](/content-organization.html) and
 [Plugins](/plugins.html).
 
 ## 7. Move rendering logic into plugins
@@ -346,6 +406,7 @@ example/
 ├── user.config.ts          # project-specific values
 ├── plugins/
 │   ├── index.ts            # ordered plugin array
+│   ├── syntax-highlight.ts # transformBody (highlight.js)
 │   ├── code-blocks.ts      # transformBody
 │   ├── math.ts             # transformMarkdown + transformBody + styles + buildEnd
 │   ├── search-index.ts     # transformPost + buildEnd (draft-aware, entryUrl)

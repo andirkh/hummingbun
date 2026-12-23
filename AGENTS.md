@@ -329,23 +329,35 @@ core does not render island markup from it.
 
 - Shared shell: `example/template/Page.tsx` (head, left documentation sidebar,
   search island, footer, island script tags) and `example/template/Head.tsx`
-  (SEO/meta/JSON-LD). The sidebar is sticky on desktop and becomes a wrapped
-  top navigation row at `max-width: 960px`; the active link is matched against
-  `canonicalUrl`.
+  (SEO/meta/JSON-LD). The sidebar is sticky on desktop and becomes a
+  right-side drawer at `max-width: 960px` (close button at the top left, search
+  at the top, brand hidden), toggled by the mobile bar button in
+  `Page.tsx` and the client handler in `example/islands.tsx`; the active link
+  is matched against `canonicalUrl`. The sidebar groups page menu entries into
+  Basics and Advanced sections using the `docsNav` custom field in
+  `example/user.config.ts`; each section lists page slugs and `Page.tsx`
+  resolves them with `entryUrl`.
 - Entry rendering: `example/template/PostPage.tsx` (uses `entryUrl` for
   canonical/previous/next links). `example/template/Page.tsx` resolves the
   stylesheet with `outputFileName`.
-- Listings: `example/template/PostList.tsx` (cards + pagination).
+- Listings: `example/template/PostList.tsx` (cards + pagination). The root
+  listing title is `Last Update` via `postsIndex`; its page 1 renders the home
+  landing sections from `example/template/HomeLanding.tsx`, the latest posts in
+  `example/template/HomeUpdates.tsx`, and the sign-off in
+  `example/template/HomeSignoff.tsx`, while page 2 and other listings keep the
+  post cards and pagination. The sign-off replaces the default `Page` footer
+  through the optional `footer` prop, and its `Last Update` link targets the
+  home update section.
 - Taxonomy indexes: `example/template/TaxonomyIndex.tsx`.
 - Template selection: the example wires `PostTemplate`, `PostListTemplate`,
   `TaxonomyTemplate`, and `NotFoundTemplate`. `TemplateConfig` also supports
   optional `PageTemplate` (falling back to PostTemplate) and `entryTemplates`,
   and plugins can use `resolveTemplate`. Keep these paths in sync with
   `TemplateConfig`.
-- Example content plugins: `example/plugins/` (code blocks, math, search
-  index, TOC). They are wired in `example/plugins/index.ts` and used by
-  `example/hummingbun.tsx`. The search plugin skips drafts and builds URLs
-  with `entryUrl`.
+- Example content plugins: `example/plugins/` (syntax highlighting, code
+  blocks, math, search index, TOC). They are wired in `example/plugins/index.ts`
+  and used by `example/hummingbun.tsx`. The search plugin skips drafts and
+  builds URLs with `entryUrl`; `syntax-highlight.ts` runs before `code-blocks.ts`.
 - Shared components: `example/components/Counter.tsx`,
   `example/components/Search.tsx`, and `example/components/Callout.tsx`.
   `example/components/Island.tsx` wraps a component with `data-island` and
@@ -366,7 +378,10 @@ core does not render island markup from it.
   the Ubuntu Font Licence file with them when adding or replacing fonts.
 - Keep docs in `example/content/` accurate when behavior changes. Pages are
   created with `type: page`, `menu: main`, and `weight`; the menu is built
-  from those weights.
+  from those weights. The Basic pages are getting-started, configuration,
+  content, templates, and deployment; everything else is Advanced and is
+  listed under the Advanced `docsNav` section, which opens with
+  `introduction-to-advanced.md`.
 
 ### Update the scaffolder
 

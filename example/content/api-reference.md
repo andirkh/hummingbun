@@ -1,10 +1,10 @@
 ---
 title: API Reference
-description: Exports, helpers, plugin contracts, and subpaths available from the hummingbun package.
+description: Advanced reference for exports, helpers, plugin contracts, and subpaths available from the hummingbun package.
 date: 2025-01-16
 type: page
 menu: main
-weight: 20
+weight: 10
 toc: true
 ---
 

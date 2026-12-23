@@ -8,6 +8,7 @@
     "dev": "bun run --watch hummingbun.tsx"
   },
   "dependencies": {
+    "highlight.js": "^11.13.0",
     "hummingbun": "workspace:*",
     "katex": "^0.19.1",
     "kinu": "^0.2.0",

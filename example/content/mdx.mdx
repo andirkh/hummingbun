@@ -1,10 +1,10 @@
 ---
 title: MDX & Components
-description: Mix Markdown, Preact components, imports, and expressions in .mdx content.
+description: Advanced content format for mixing Markdown with Preact components.
 date: 2025-02-01
 type: page
 menu: main
-weight: 45
+weight: 35
 toc: true
 ---
 
@@ -81,8 +81,7 @@ The default engines are replaceable. Pass remark or rehype plugins to the MDX
 evaluator with `mdx.remarkPlugins` and `mdx.rehypePlugins`, replace Markdown
 with `markdown.render`, or replace MDX evaluation entirely with `mdx.render`.
 Per-file hooks (`renderMarkdown` and `renderMdx`) are available to plugins.
-See [Content & Frontmatter](/content.html#replacing-the-renderers) and
-[Configuration](/configuration.html#rendering-and-frontmatter).
+See [Extending Hummingbun](/extending.html#4-choose-content-formats-and-renderers).
 
 ## When to use MDX
 

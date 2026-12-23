@@ -1,12 +1,16 @@
 ---
 title: Generated Output & SEO
-description: What Hummingbun writes to the distribution directory.
+description: Advanced reference for what Hummingbun writes to the distribution directory.
 date: 2025-01-15
 type: page
 menu: main
-weight: 30
+weight: 20
 toc: true
 ---
+
+This is a reference for the generated site. You can build and publish without
+reading it; come back when you need to change output paths, SEO files, or
+plugin-emitted artifacts.
 
 After a successful build, the distribution directory contains the complete
 static site. For the example site it looks roughly like this:
