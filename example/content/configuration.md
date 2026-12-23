@@ -1,10 +1,10 @@
 ---
 title: Configuration
-description: Every field accepted by hummingbunBuild and how to extend it.
+description: The core fields accepted by hummingbunBuild.
 date: 2025-01-11
 type: page
 menu: main
-weight: 70
+weight: 90
 toc: true
 ---
 
@@ -12,12 +12,15 @@ toc: true
 `TemplateConfig` object, and an optional array of plugins. Paths are resolved
 relative to the current working directory, so run the build from the site root.
 
+A basic site needs the core fields below, plus `kinuStylesheetPath` unless it
+sets `useKinu: false`. Everything else is optional and is covered in the
+[Advanced section](/introduction-to-advanced.html) when you need it.
+
 `SiteConfig` is extensible. Extra keys are valid and are passed to templates
 and plugins; use the generic form, `SiteConfig<{ ... }>`, when you want those
-keys typed. The [Extending](/extending.html) page walks through composing a
-base config with project-specific values.
+keys typed. See [Extending Hummingbun](/extending.html) for that pattern.
 
-## SiteConfig
+## Core fields
 
 Every core field is required unless marked optional. Additional fields are
 allowed.
@@ -36,24 +39,60 @@ allowed.
 | `googleSiteVerification` | `string` | Example `Head` emits the meta tag when non-empty. |
 | `bingSiteVerification` | `string` | Carried for templates; not rendered by core. |
 | `rssUrl` | `string` | Optional, reserved for templates. There is no built-in RSS writer. |
-| `menu` | `{ name, url }[]` | Base navigation. Pages with `menu: main` are appended and sorted by `weight` descending. |
-| `pageSize` | `number` | Cards per paginated listing. Must be at least 1. |
+| `menu` | `{ name, url }[]` | Base navigation. Pages with `menu: main` are appended and sorted by `weight` descending unless `mergePageMenu` is `false`. |
+| `pageSize` | `number` | Default cards per paginated listing. Must be at least 1. |
 | `siteUrl` | `string` | Absolute site origin, used for canonical URLs, Open Graph tags, sitemap, and robots file. Avoid a trailing slash. |
 | `contentDir` | `string` | Directory scanned for content files. |
-| `staticDir` | `string` | All files are copied into `distributionDir`, preserving relative paths. |
 | `distributionDir` | `string` | Output directory, usually `dist`. |
-| `stylesheetPath` | `string` | Your CSS file, read at build time. |
-| `useKinu` | `boolean` | Optional, defaults to `true`. Set to `false` to omit Kinu's CSS. |
-| `kinuStylesheetPath` | `string` | Required unless `useKinu` is `false`. Kinu's CSS file, read at build time. |
-| `contentExtensions` | `string[]` | Optional, defaults to `['.md', '.mdx']`. `.mdx` renders as MDX; other extensions render as Markdown. |
-| `islandEntrypoints` | `string[]` | Client entrypoints bundled for islands. See [Islands](/islands.html). |
-| *anything else* | *unknown* | Passed through to templates, plugins, and hooks. |
+| `staticDir` | `string` | Optional. Files are copied into `distributionDir`, preserving relative paths. Omit it to skip static copying. |
+| `stylesheetPath` | `string` | Optional. CSS file read at build time. Omit it to skip reading a stylesheet. |
 
-## Kinu
+## Feature toggles
+
+Every toggle has a default that preserves the original behavior.
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `includeDrafts` | `false` | Include `draft: true` entries in output, listings, and the sitemap. |
+| `generateSitemap` | `true` | Write the sitemap. |
+| `generateRobotsTxt` | `true` | Write the robots file. |
+| `generate404` | `true` | Render `NotFoundTemplate` to the 404 output path. Also skipped automatically when `NotFoundTemplate` is omitted. |
+| `copyStatic` | `true` | Scan and copy `staticDir`. Skipped automatically when `staticDir` is omitted. |
+| `mergePageMenu` | `true` | Merge pages with `menu: main` into `site.menu`. Set to `false` to keep only the configured menu items. |
+
+```ts
+await hummingbunBuild(
+  {
+    // ...core fields...
+    includeDrafts: process.env.PREVIEW === '1',
+    generateSitemap: false,
+    generateRobotsTxt: false,
+  },
+  Template,
+  plugins,
+);
+```
+
+Drafts are still processed through content hooks even when `includeDrafts` is
+`false`. See [Content & Frontmatter](/content.html#drafts) for the basics and
+[Plugins](/plugins.html#draft-aware-content-hooks) for the hook details.
+
+## Content options
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `contentExtensions` | `['.md', '.mdx']` | Extensions scanned in `contentDir`. `.mdx` renders as MDX; other extensions render as Markdown. |
+| `readingTimeWpm` | `200` | Words per minute used to compute `post.readingTime`. Must be greater than 0. |
+
+Collections, sorting, taxonomies, and the main listing are optional content
+organization features. See
+[Collections, Sorting & Taxonomies](/content-organization.html).
+
+## Styles with Kinu
 
 Kinu is on by default. With `useKinu: true` (or omitted),
-`kinuStylesheetPath` is required and `styles.css` contains Kinu's stylesheet
-followed by `stylesheetPath`. Your CSS comes last and wins on equal
+`kinuStylesheetPath` is required and the generated stylesheet contains Kinu's
+stylesheet followed by `stylesheetPath`. Your CSS comes last and wins on equal
 specificity.
 
 To build without Kinu, set `useKinu: false` and leave out
@@ -70,8 +109,9 @@ await hummingbunBuild(
 );
 ```
 
-`styles.css` then contains `stylesheetPath` alone. The `styles` plugin hook
-can still append or rewrite the result.
+`stylesheetPath` is optional as well. When neither Kinu nor `stylesheetPath`
+produces CSS, no stylesheet file is written. Plugins can still generate CSS
+through the `styles` hook.
 
 In a normal project both packages live in the project's own `node_modules`, so
 `node_modules/kinu/dist/index.css` works. The example lives in a Bun workspace
@@ -79,79 +119,65 @@ whose dependencies are hoisted to the repository root, so its config uses
 `../node_modules/kinu/dist/index.css`. Paths are always resolved from the
 directory where you run the build.
 
-## Content formats
+## URLs and generated filenames
 
-`contentExtensions` controls which files under `contentDir` become pages or
-posts. The default covers both Markdown and MDX:
-
-```ts
-await hummingbunBuild(
-  { ...siteConfig, contentExtensions: ['.md', '.mdx'] },
-  Template,
-);
-```
-
-`.mdx` files are compiled with `@mdx-js/mdx` and rendered with Preact's JSX
-runtime; every other configured extension is rendered with
-`Bun.markdown.html`. Frontmatter, slugs, menus, taxonomy, and pagination work
-the same for both. See [MDX & Components](/mdx.html).
-
-## Directory and menu example
+| Field | Default | Notes |
+| --- | --- | --- |
+| `urlStyle` | `"flat"` | `flat` writes `<slug>.html`; `directory` writes `<slug>/index.html`. Menu links and sitemap entry URLs follow the same style. |
+| `filenames.styles` | `"styles.css"` | Generated stylesheet path, relative to `distributionDir`. |
+| `filenames.notFound` | `"404.html"` | Generated 404 path. |
+| `filenames.sitemap` | `"sitemap.xml"` | Generated sitemap path. |
+| `filenames.robotsTxt` | `"robots.txt"` | Generated robots path. |
 
 ```ts
-import { hummingbunBuild } from 'hummingbun';
-import Template from './template';
-import { plugins } from './plugins';
-
-await hummingbunBuild(
-  {
-    // ...title, description, author fields...
-    siteUrl: 'https://example.com',
-    contentDir: 'content',
-    staticDir: 'static',
-    distributionDir: 'dist',
-    useKinu: true,
-    kinuStylesheetPath: 'node_modules/kinu/dist/index.css',
-    stylesheetPath: 'static/main.css',
-    contentExtensions: ['.md', '.mdx'],
-    menu: [{ name: 'Home', url: '/' }],
-    pageSize: 10,
-    islandEntrypoints: ['islands.tsx'],
-  },
-  Template,
-  plugins,
-);
+urlStyle: 'directory',
+filenames: {
+  styles: 'assets/site.a1b2c3.css',
+  notFound: '404/index.html',
+  sitemap: 'meta/sitemap.xml',
+  robotsTxt: 'meta/robots.txt',
+},
 ```
 
-`pageSize` controls the main listing and every category/tag listing. With
-`pageSize: 2` and three posts, the build emits `dist/index.html` plus
-`dist/page/2.html`.
+Filenames are relative to `distributionDir`, may contain subdirectories, and
+are validated against path traversal. The robots file points at the configured
+sitemap filename, and templates can resolve the same names with
+`outputFileName(site, 'styles')` (or `'notFound'`, `'sitemap'`,
+`'robotsTxt'`). Use `entryUrl(post.slug, site)` for entry links so they follow
+`urlStyle`. Use `listingUrl(basePath)` for listing links; listings and taxonomy
+pages always use directory-style URLs with a trailing slash. The full output
+tree is described in [Generated Output & SEO](/site-output.html).
 
 ## How menu entries are collected
 
 1. Start with the `menu` array from the config.
 2. Scan `contentDir` for files matching `contentExtensions`.
-3. For every file with `type: page` and `menu: main`, append
-   `{ name: title, url: "/<slug>.html" }`.
+3. Unless `mergePageMenu` is `false`, append `{ name: title, url }` for every
+   page with `type: page` and `menu: main`. The URL follows `urlStyle`, so
+   `about.md` becomes `/about.html` or `/about/`.
 4. Sort the appended page entries by `weight` descending.
 5. Run the `menu` plugin hooks, which may replace the final array.
 
 The build copies the menu before appending, so calling `hummingbunBuild` twice
 in the same process does not duplicate entries. The caller's config object is
-never mutated: plugin `config` hooks and generated menu/page updates apply to
-a build-local copy.
+never mutated: plugin `config` hooks and generated menu/page updates apply to a
+build-local copy.
 
-## What the build reads and writes
+The example documentation site groups its sidebar into Basics and Advanced
+with the `docsNav` custom config field in `user.config.ts`; this is a template
+convention, not a core option.
 
-- Reads every file under `contentDir` whose extension is in
-  `contentExtensions`. Frontmatter is optional.
-- Reads `stylesheetPath`, and reads `kinuStylesheetPath` only when
-  `useKinu !== false`.
-- Bundles each island entrypoint with Bun's browser target.
-- Writes posts, pages, listings, taxonomies, `404.html`, `sitemap.xml`,
-  `robots.txt`, `styles.css`, static files, island bundles, and anything a
-  plugin emits with `ctx.emitFile`.
-- Runs plugin hooks at each stage. See [Plugins](/plugins.html).
+## Going further
 
-The output directory is not cleared automatically. Remove old files when you
-delete or rename content.
+These options are intentionally documented with the features they enable:
+
+- Collections, sorting, taxonomies, and `postsIndex` —
+  [Collections, Sorting & Taxonomies](/content-organization.html).
+- Frontmatter parsers, Markdown/MDX renderer overrides, and custom config
+  typing — [Extending Hummingbun](/extending.html).
+- Island entrypoints and `islandBuild` — [Islands](/islands.html).
+- `extraOutputDirs`, `transformBundledIsland`, and other plugin output
+  helpers — [Plugins](/plugins.html) and
+  [Generated Output & SEO](/site-output.html).
+- Build logging, sitemap, robots, and static file details —
+  [Generated Output & SEO](/site-output.html).

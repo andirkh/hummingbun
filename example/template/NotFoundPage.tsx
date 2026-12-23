@@ -1,3 +1,4 @@
+import { absoluteUrl, outputFileName } from 'hummingbun';
 import type { NotFoundPageProps } from 'hummingbun';
 import Page from './Page';
 import type { ExampleSiteConfig } from '../site.config';
@@ -8,7 +9,10 @@ function NotFoundPage({ site }: NotFoundPageProps<ExampleSiteConfig>) {
       title="Not Found"
       description="The page you're looking for doesn't exist."
       site={site}
-      canonicalUrl={`${site.siteUrl}/404.html`}
+      canonicalUrl={absoluteUrl(
+        outputFileName(site, 'notFound'),
+        site.siteUrl,
+      )}
     >
       <main class="site-main">
         <div class="not-found">

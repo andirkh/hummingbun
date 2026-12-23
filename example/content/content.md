@@ -1,22 +1,26 @@
 ---
 title: Content & Frontmatter
-description: Markdown, MDX, custom frontmatter, posts, pages, drafts, taxonomies, and pagination.
+description: Markdown, frontmatter, posts, pages, and drafts.
 date: 2025-01-12
 type: page
 menu: main
-weight: 60
+weight: 80
 toc: true
 ---
 
 Every file in `contentDir` whose extension is listed in `contentExtensions`
-becomes a post or a standalone page. The default extensions are `.md` and
-`.mdx`. The file path relative to `contentDir`, without its extension, is used
-as the slug. For example, `content/notes/hello.md` becomes
-`/notes/hello.html`.
+becomes an entry. The default extensions are `.md` and `.mdx`. The file path
+relative to `contentDir`, without its extension, is used as the slug. For
+example, `content/notes/hello.md` becomes `/notes/hello.html` with the default
+`urlStyle: "flat"`, or `/notes/hello/` with `urlStyle: "directory"`.
 
 ## Frontmatter
 
-Frontmatter is parsed as YAML by default:
+Frontmatter is optional. A file with no frontmatter block is still rendered;
+its title defaults to the slug and its whole body is used as content. This is
+handy for quick notes.
+
+YAML is the default:
 
 ```md
 ---
@@ -34,31 +38,44 @@ Body content goes here. It is converted to HTML with
 `Bun.markdown.html` (or compiled as MDX for `.mdx` files).
 ```
 
-If the frontmatter block contains an `=` character it is parsed as TOML
-instead. YAML is the more common choice.
+TOML is also supported and is selected automatically when the block is not a
+YAML mapping:
 
-Frontmatter is optional. A file with no `---` block is still rendered; its
-title defaults to the slug and its whole body is used as content. This is
-handy for quick notes and for content that is generated or transformed by a
-plugin.
+```md
+---
+title = "TOML post"
+date = 2025-02-02
+tags = ["guide", "toml"]
+---
+```
+
+The frontmatter delimiter defaults to `---`. Custom delimiters, custom parsers,
+and the plugin `parseFrontmatter` hook are covered in
+[Extending Hummingbun](/extending.html#custom-frontmatter-parser).
 
 ## Supported fields
 
 | Field | Type | Behavior |
 | --- | --- | --- |
 | `title` | `string` | Card, page title, and menu label. Defaults to the slug. |
-| `date` | `string` | Sort key (newest first) and sitemap `lastmod`. |
+| `date` | `string` | Default sort key (newest first) and sitemap `lastmod`. |
 | `description` | `string` | Card text, meta description fallback, and excerpt source. |
 | `image` | `string` | Stored on the post for templates; not used by core. |
 | `authorAvatar` | `string` | Stored on the post; defaults to `site.authorAvatar`. |
 | `category` / `categories` | `string` or `string[]` | Builds category listings and the category index. |
 | `tags` | `string` or `string[]` | Builds tag listings and the tag index. |
-| `draft` | `true` or `"true"` | The file is skipped completely. |
+| `draft` | `true` or `"true"` | Excluded from output unless `includeDrafts` is enabled, but still visible to content hooks. |
 | `type` | `"page"` | Makes the file a standalone page instead of a post. |
 | `isPage` | `true` or `"true"` | Legacy alias for `type: page`. |
+| `collection` | `string` | Places the entry in a named content collection. |
+| `template` | `string` | Selects a named template from `templates.entryTemplates`. |
 | `menu` | `"main"` | On a page, adds the page to the site menu. |
-| `weight` | `number` | Menu ordering for pages; higher values come first. |
+| `weight` | `number` | Sort key for pages/posts and menu ordering; higher menu values come first. |
 | `island` | `string` | Exposed to templates as `post.island`. |
+
+`collection` and `template` are parsed onto the `Post` as `post.collection`
+and `post.templateName`. `draft` and `weight` are available as `post.draft`
+and `post.weight`.
 
 ## Custom frontmatter
 
@@ -81,44 +98,39 @@ Custom fields are available in two places:
 - Each custom key is also copied onto the `Post` as a top-level property, so
   `post.toc` and `post.series` exist as well.
 
-Core and control keys are reserved and are not copied as extra post
-properties: `title`, `date`, `slug`, `body`, `description`, `image`,
-`authorAvatar`, `category`, `categories`, `tags`, `draft`, `type`, `isPage`,
-`menu`, `weight`, `island`, `readingTime`, `menuName`, `menuWeight`, and
-`frontmatter`. Use `post.frontmatter` if you need the raw values of those
-keys.
-
-Because the post type is open, templates can read custom fields directly. A
-typed cast keeps the template honest:
+Templates can read those fields directly. A typed cast keeps the template
+honest:
 
 ```tsx
 const toc = post.toc as TocEntry[] | undefined;
 ```
 
-The example site uses this pattern. `toc: true` opts into the TOC plugin,
-`search: false` opts a page out of the search index, and both are ordinary
-frontmatter fields with no core changes. See [Plugins](/plugins.html).
+Reserved core keys and the raw frontmatter rules are listed in
+[Extending Hummingbun](/extending.html#custom-frontmatter). For an example,
+the TOC plugin reads `toc` and the search plugin checks `search`; see
+[Plugins](/plugins.html).
 
-## Posts vs pages
+## Posts and pages
 
 **Posts** (the default):
 
-- Appear on the paginated homepage.
-- Appear in category and tag listings.
+- Appear on the main paginated listing.
+- Contribute to category and tag listings.
 - Are included in `sitemap.xml`.
-- Are sorted newest first, and receive `previous`/`next` links in
-  `PostTemplate`.
+- Receive `previous`/`next` links in `PostTemplate`.
 
 **Pages** (`type: page`):
 
-- Are written to their own `<slug>.html` file.
-- Do not appear on the homepage or in taxonomy listings.
+- Are written to their own output path.
+- Do not appear on the main posts listing.
 - Are included in `sitemap.xml` and can be added to the menu with
   `menu: main`.
-- Are also rendered with `PostTemplate`, with `post.isPage === true`.
+- Use `templates.PageTemplate` when provided, otherwise `templates.PostTemplate`.
 
-Both posts and pages are rendered through the same `PostTemplate` component,
-so check `post.isPage` when the design should differ.
+Collections are an optional way to group; they do not affect the basic post and
+page behavior above. See
+[Collections, Sorting & Taxonomies](/content-organization.html#collections)
+when you are ready for them.
 
 ## Drafts
 
@@ -129,10 +141,16 @@ draft: true
 ---
 ```
 
-Draft files are skipped before any HTML is generated. They are not counted in
-pagination or sitemaps.
+Drafts are never written to the output by default. They are not counted in
+pagination, taxonomies, listings, menus, or the sitemap.
 
-## Markdown and MDX
+Set `includeDrafts: true` to include drafts in output and listings without
+editing their frontmatter. Drafts still run through the content pipeline, so
+plugins can inspect unfinished content; see
+[Plugins](/plugins.html#draft-aware-content-hooks) for the plugin-side hooks
+(`ctx.drafts`, `ctx.isDraft`, and `post.draft`).
+
+## Markdown, MDX, and raw HTML
 
 `.md` bodies are rendered with `Bun.markdown.html`. `.mdx` bodies are compiled
 with `@mdx-js/mdx` and rendered with Preact's JSX runtime. MDX supports JSX,
@@ -161,8 +179,42 @@ await hummingbunBuild(
 );
 ```
 
-See [MDX & Components](/mdx.html), [Islands in Markdown & MDX](/islands-in-content.html),
-and [Extending](/extending.html).
+Raw HTML in Markdown is preserved. Tables, fenced code blocks, lists, and links
+are supported. To import components, use MDX; see
+[MDX & Components](/mdx.html) and
+[Islands in Markdown & MDX](/islands-in-content.html).
+
+Hummingbun also derives `post.readingTime` from the stripped body HTML, and
+exports `excerpt(post)` for the first 150 plain-text characters.
+
+## Pagination
+
+The main listing and each collection or taxonomy listing are paginated by
+`site.pageSize` unless overridden. Page 1 is written as `index.html`; later
+pages use `page/<n>.html` under the same directory:
+
+```text
+dist/index.html
+dist/page/2.html
+dist/categories/guide/index.html
+dist/categories/guide/page/2.html
+```
+
+Moving or disabling the main listing, plus custom taxonomy pagination, is
+covered in [Collections, Sorting & Taxonomies](/content-organization.html).
+
+## Reading time
+
+Reading time is calculated from the stripped body HTML:
+
+```text
+readingTime = max(1, ceil(words / readingTimeWpm))
+```
+
+Set `readingTimeWpm` in the site config to change the default 200 words per
+minute. Code-heavy tutorials, non-English content, and long-form articles can
+tune this without replacing the core calculation. Plugins can still overwrite
+`post.readingTime` in `transformPost`.
 
 ## Trust and safety
 
@@ -179,32 +231,11 @@ Hummingbun treats content, templates, and plugins as trusted build-time code.
 Do not build content or plugins from untrusted authors without sanitizing them
 first. Never put secrets in content, config, or island props.
 
-## Markdown and raw HTML
+## Where to go next
 
-Bodies are rendered with `Bun.markdown.html` (for `.md`). Raw HTML in Markdown
-is preserved, which is how the island markup on the [Islands](/islands.html)
-page is added. Tables, fenced code blocks, lists, and links are supported.
-
-Hummingbun also derives:
-
-- `readingTime`: `max(1, ceil(words / 200))`, with HTML stripped first.
-- `excerpt(post)`: the first 150 characters of plain text, available from the
-  package.
-
-## Pagination and taxonomies
-
-The homepage and each category/tag listing are paginated by `site.pageSize`.
-Page 1 is written as `index.html`; later pages use `page/<n>.html` under the
-same directory:
-
-```text
-dist/index.html
-dist/page/2.html
-dist/categories/guide/index.html
-dist/categories/guide/page/2.html
-dist/tags/bun/index.html
-```
-
-The taxonomy index pages are always written at `categories/index.html` and
-`tags/index.html`. Names come from `category`/`categories` and `tags`; array
-values are supported.
+- [Collections, Sorting & Taxonomies](/content-organization.html) — grouping,
+  custom listings, and optional ordering.
+- [MDX & Components](/mdx.html) — importing components into content.
+- [Extending Hummingbun](/extending.html) — custom frontmatter parsers and
+  renderers.
+- [Templates](/templates.html) — how entries become pages.

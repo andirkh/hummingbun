@@ -1,4 +1,5 @@
-import { write } from 'bun';
+import { outputFileName } from './helpers/helpers';
+import { writeOutput } from './output';
 import type {
   SiteConfig,
   SiteConfigBase,
@@ -8,9 +9,16 @@ import type {
 async function buildRobotsTxt<TSite extends SiteConfigBase = SiteConfig>({
   site,
   transform,
+  sitemap,
 }: {
   site: TSite;
   transform?: TextTransformer;
+  /**
+   * Override the sitemap URL written into the file. Pass `false` to omit it.
+   * Defaults to `<siteUrl>/<filenames.sitemap>`, or omitted when
+   * `generateSitemap` is false.
+   */
+  sitemap?: string | false;
 }) {
   const aiUserAgents = [
     'GPTBot',
@@ -29,11 +37,23 @@ async function buildRobotsTxt<TSite extends SiteConfigBase = SiteConfig>({
   const rules = aiUserAgents
     .map((userAgent) => `User-agent: ${userAgent}\nDisallow: /`)
     .join('\n\n');
-  let robots = `${rules}\n\nUser-agent: *\nAllow: /\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`;
+  const sitemapUrl =
+    sitemap === undefined
+      ? site.generateSitemap === false
+        ? false
+        : `${site.siteUrl}/${outputFileName(site, 'sitemap')}`
+      : sitemap;
+  let robots = `${rules}\n\nUser-agent: *\nAllow: /${
+    sitemapUrl ? `\n\nSitemap: ${sitemapUrl}` : ''
+  }\n`;
   if (transform) {
     robots = await transform(robots);
   }
-  await write(`${site.distributionDir}/robots.txt`, robots);
+  await writeOutput(
+    site.distributionDir,
+    outputFileName(site, 'robotsTxt'),
+    robots,
+  );
 }
 
 export default buildRobotsTxt;

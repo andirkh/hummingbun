@@ -24,6 +24,13 @@ is written in Markdown or MDX, arbitrary frontmatter is preserved, and pages
 are rendered with Preact templates. Kinu CSS is enabled by default and can be
 turned off with `useKinu: false`.
 
+The build is configurable without plugin workarounds: disable or relocate the
+main paginated listing (`postsIndex`), disable `categories`/`tags` or register
+custom taxonomies (`taxonomies`), define named content collections
+(`collections`), preview drafts (`includeDrafts`), skip SEO files, the 404
+page, or static copying, use flat or directory URLs (`urlStyle`), rename
+generated core files (`filenames`), and tune sorting and reading time.
+
 ## Plugins
 
 A plugin is a plain object with a name and any combination of build-time
@@ -43,11 +50,14 @@ const searchIndex = {
 await hummingbunBuild(site, Template, [searchIndex]);
 ```
 
-Hooks cover content loading, frontmatter, Markdown/MDX rendering, post
-rendering, HTML, CSS, static files, sitemaps, robots, island entrypoints, and
-the end of the build. Plugins can be ordered with `enforce` and share state
-through the build context. The example site uses plugins for a table of
-contents, a search index for an island, labelled code blocks, and KaTeX math.
+Hooks cover content loading, custom frontmatter parsing, Markdown/MDX
+renderers, post processing, sorting, taxonomy and collection registration,
+template resolution, HTML, CSS, static files, sitemaps, robots, bundled island
+JavaScript, and the end of the build. Plugins can write to `distributionDir`
+with `emitFile`, or to approved extra directories with `emitFileTo`. Plugins
+can be ordered with `enforce` and share state through the build context. The
+example site uses plugins for a table of contents, a search index for an
+island, labelled code blocks, and KaTeX math.
 
 ## Islands
 
@@ -84,9 +94,12 @@ bun run build
 
 ## Example and docs
 
-The `example/` directory is a complete site that documents configuration,
-content, MDX, templates, islands, extending, plugins, generated output, the
-API, deployment, and the v2.1.0 changelog. It includes a guide to importing
+The `example/` directory is a complete site whose documentation starts with a
+basic path (getting started, configuration, content, templates, deployment)
+and then moves to advanced topics, starting with a gentle introduction to what
+collections, MDX, plugins, and islands make possible. The advanced pages cover
+extending, plugins, collections, taxonomies, MDX, islands, generated output,
+and the API. It also includes the v2.1.0 changelog and a guide to importing
 components and passing props to islands inside Markdown and MDX content. It is
 deployed to
 [hummingbun.pouffer.com](https://hummingbun.pouffer.com).

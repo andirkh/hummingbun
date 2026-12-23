@@ -1,16 +1,20 @@
 ---
 title: Getting Started
-description: Scaffold, build, and publish a Hummingbun site.
+description: Scaffold, build, and publish a basic Hummingbun site.
 date: 2025-01-10
 type: page
 menu: main
-weight: 80
+weight: 100
 toc: true
 ---
 
 Hummingbun is a small static site generator for Bun. It reads Markdown from a
 content directory, renders Preact templates to HTML, and copies static assets
 into a distribution directory.
+
+This page covers the smallest useful setup. Collections, MDX components,
+islands, and build-time plugins are optional; they are introduced in the
+Advanced section when you need them.
 
 ## Requirements
 
@@ -39,7 +43,7 @@ my-site/
 ├── content/           # Markdown, one file per post or page
 ├── static/            # CSS and other assets copied into dist/
 ├── template/          # Preact templates
-├── plugins/           # Optional build-time plugins
+├── plugins/           # Optional build-time plugins (advanced)
 ├── hummingbun.tsx     # Site configuration + build entrypoint
 ├── .github/workflows/ # GitHub Pages deployment
 └── package.json
@@ -90,17 +94,8 @@ await hummingbunBuild(
 );
 ```
 
-Then add the four templates described in [Templates](/templates.html). See
-[Configuration](/configuration.html) for every option.
-
-## Growing the site
-
-The configuration object is extensible: spread a shared base config with
-project-specific values. Content can be Markdown or MDX, frontmatter can carry
-custom fields, and build-time plugins can transform content, HTML, CSS, the
-sitemap, and more. Start with [Extending Hummingbun](/extending.html), then
-browse the [Plugins](/plugins.html) page and the example site in this
-repository.
+Then add the templates described in [Templates](/templates.html). See
+[Configuration](/configuration.html) for the core site options.
 
 ## Commands
 
@@ -109,26 +104,20 @@ repository.
 | `bun run build` | Render the site once into `dist/`. |
 | `bun run dev` | Rebuild on file changes (`bun run --watch hummingbun.tsx`). |
 
-In this repository the root scripts delegate to the `example/` workspace:
-
-```bash
-bun install        # install library + example workspace
-bun run build      # build example/dist
-bun run dev        # rebuild example on changes
-bun run typecheck  # type-check library and example
-```
-
 ## Next steps
 
-- [Configuration](/configuration.html) — all site options.
+Finish the basic path:
+
+- [Configuration](/configuration.html) — the core site options.
 - [Content & Frontmatter](/content.html) — how Markdown becomes pages and
   posts.
-- [MDX & Components](/mdx.html) — import Preact components into content.
-- [Islands](/islands.html) — add client-side interactivity.
-- [Islands in Markdown & MDX](/islands-in-content.html) — pass props and
-  render islands inside articles.
-- [Extending Hummingbun](/extending.html) — compose config, content, and
-  templates.
+- [Templates](/templates.html) — the components that render the site.
+- [Deployment](/deployment.html) — publish to a static host.
+
+When you need more, continue to the Advanced section:
+
+- [Introduction to Advanced](/introduction-to-advanced.html) — a gentle tour of
+  what the optional tools make possible.
+- [Extending Hummingbun](/extending.html) — an overview of the optional layers.
 - [Plugins](/plugins.html) — build-time hooks for search, math, code, and
   anything else.
-- [Deployment](/deployment.html) — publish to GitHub Pages.

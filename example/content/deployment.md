@@ -4,7 +4,7 @@ description: Build locally and publish the generated site with GitHub Actions.
 date: 2025-01-17
 type: page
 menu: main
-weight: 10
+weight: 60
 toc: true
 ---
 
@@ -13,23 +13,37 @@ serve the contents of the distribution directory.
 
 ## Build locally
 
-At the repository root:
+In a scaffolded site, build from the site directory:
 
 ```bash
 bun install
 bun run build
 ```
 
-That builds the example into `example/dist/`. Preview it with any static file
-server, for example:
+Preview the output with any static file server, for example:
 
 ```bash
-python3 -m http.server 4173 --directory example/dist
+python3 -m http.server 4173 --directory dist
 ```
 
 Then open `http://localhost:4173`.
 
-For a scaffolded site, run the same commands inside the site directory.
+### Working on this repository
+
+The root scripts delegate to the `example/` workspace:
+
+```bash
+bun install        # install library + example workspace
+bun run build      # build example/dist
+bun run dev        # rebuild example on changes
+bun run typecheck  # type-check library and example
+```
+
+Serve the example with:
+
+```bash
+python3 -m http.server 4173 --directory example/dist
+```
 
 ## Watch mode
 
@@ -40,6 +54,30 @@ bun run dev
 The `dev` script runs the build with `--watch`; it rebuilds the whole site when
 files change. It is a build watcher, not a development server, so serve the
 output directory separately while working.
+
+## Preview drafts and staging builds
+
+Draft entries are excluded by default. For a local preview, set
+`includeDrafts: true` instead of editing frontmatter. Environment-specific
+toggles can be driven from `process.env`:
+
+```ts
+await hummingbunBuild(
+  {
+    ...siteConfig,
+    includeDrafts: process.env.PREVIEW === '1',
+    generateSitemap: process.env.PREVIEW === '1' ? false : true,
+    generateRobotsTxt: process.env.PREVIEW === '1' ? false : true,
+    quiet: process.env.CI === '1',
+  },
+  Template,
+  plugins,
+);
+```
+
+The same toggles work for private or staging builds where crawlable SEO files,
+the 404 page, or static copying should be skipped. See
+[Configuration](/configuration.html#feature-toggles).
 
 ## GitHub Pages workflow
 

@@ -54,15 +54,19 @@ There is no automated test suite. For every change run
 ├── index.ts                     # public server/build exports
 ├── src/
 │   ├── hummingbunBuild.tsx      # main build pipeline
+│   ├── config.ts                # config defaults, taxonomy/collection normalization
+│   ├── frontmatter.ts           # YAML/TOML splitting and parsing helpers
+│   ├── sort.ts                  # built-in sort keys/comparators
+│   ├── output.ts                # boundary-checked file writers
 │   ├── writePaginated.tsx       # paginated listing writer
-│   ├── buildTaxonomy.tsx        # category/tag listings + indexes
+│   ├── buildTaxonomy.tsx        # taxonomy listings + indexes
 │   ├── buildSitemap.tsx         # sitemap.xml
 │   ├── buildRobotsTxt.tsx       # robots.txt
 │   ├── plugins.ts               # plugin ordering, hook runners, definePlugin
 │   ├── paths.ts                 # relative-path segment validation
 │   ├── islands.tsx              # browser helper: mountIslands (subpath export)
 │   ├── helpers/helpers.ts       # path/date/HTML/XML/island helpers
-│   └── types/                   # SiteConfig, Post, TemplateConfig, Plugin, props...
+│   └── types/                   # SiteConfig, Post, templates, plugins, config option types
 ├── create/
 │   ├── cli.ts                   # scaffolder source
 │   ├── cli.js                   # tracked compiled CLI (rebuilt by prepublishOnly)
@@ -94,82 +98,136 @@ are relative to `process.cwd()`). Plugins are sorted by `enforce` (`pre`,
 array order, `post`) and hooks run in the order listed below.
 
 1. **Resolve config** — copy the caller's site object (never mutate it),
-   apply defaults (`useKinu: true`, `contentExtensions: ['.md', '.mdx']`), run
-   the `config` hooks (their returned partials are shallow-merged), validate,
-   then run `buildStart`.
+   apply defaults (including `useKinu: true`, `contentExtensions: ['.md',
+   '.mdx']`, output flags, `urlStyle: 'flat'`, `readingTimeWpm: 200`, and
+   `filenames` defaults), run the `config` hooks (their returned partials are
+   shallow-merged), re-apply defaults, validate, resolve taxonomy and
+   collection definitions, then run `buildStart`.
 2. **Load content** — scan `site.contentDir` for files whose extension is in
    `contentExtensions`. For each file: read source, run `transformSource`,
-   parse optional frontmatter (TOML if the block contains `=`, otherwise
-   YAML), run `transformFrontmatter`, skip drafts
-   (`draft: true|"true"`), run `transformMarkdown`, render (`.mdx` with
-   `@mdx-js/mdx` + Preact's JSX runtime, every other extension with
-   `Bun.markdown.html`), run `transformBody`, build the `Post` (core fields in
-   `src/types/Post.ts`, custom frontmatter copied top-level and in
-   `post.frontmatter`), then run `transformPost`. Files with `type: page` (or
-   legacy `isPage: true`) go to `pages`; everything else goes to `posts`.
-3. **Content loaded / menu / islands** — run `contentLoaded` (post/page arrays
-   are mutable), append page entries with `menu: main` sorted by `weight`
-   descending, run the `menu` and `islands` hooks. The caller's menu is never
-   mutated.
-4. **Render single entries** — each post/page goes through
-   `templates.PostTemplate` to `<distributionDir>/<slug>.html`. Post entries
-   get `previous` (older) and `next` (newer) neighbors. Every HTML document
-   then runs through `transformHtml` before writing.
-5. **Homepage** — `writePaginated` with `basePath: ''` writes `index.html` and
-   `page/<n>.html`, with `transformHtml` applied to each listing.
-6. **Taxonomies** — `buildTaxonomy` for `categories` and `tags`, which calls
-   `writePaginated` for each name and writes `<label>/index.html` (both apply
-   `transformHtml`).
-7. **404** — `templates.NotFoundTemplate` -> `404.html` (`transformHtml`).
-8. **SEO** — `buildSitemap` (home, posts, pages, taxonomies) and
-   `buildRobotsTxt`, with `sitemap` / `robotsTxt` hooks.
-9. **Static assets and styles** — each file under `staticDir` goes through
-   `transformStaticFile` then is copied preserving relative paths. When
-   `useKinu !== false`, `kinuStylesheetPath` is prepended to `stylesheetPath`;
-   the result goes through `styles` and becomes `distributionDir/styles.css`.
-10. **Islands** — each `site.islandEntrypoints` entry is bundled with
-    `Bun.build({ target: 'browser', minify: true })` and named with
-    `islandScriptFile(entrypoint)` (e.g. `islands.tsx` -> `islands.js`).
-11. **Build end** — run `buildEnd`; `ctx.emitFile(path, content)` writes extra
+   parse optional frontmatter with plugin `parseFrontmatter` hooks, then
+   `frontmatter.parse`, then the built-in parser (YAML first with TOML fallback;
+   configurable delimiters/detect), run `transformFrontmatter`, run
+   `transformMarkdown`, render with plugin `renderMarkdown`/`renderMdx` hooks,
+   configured `markdown.render`/`mdx.render`/remark/rehype options, or the
+   defaults (`.mdx` with `@mdx-js/mdx` + Preact JSX runtime, everything else
+   with `Bun.markdown.html`), run `transformBody`, build the `Post` (core fields
+   in `src/types/Post.ts`, custom frontmatter copied top-level and in
+   `post.frontmatter`, plus `draft`, `collection`, `templateName`, `weight`),
+   then run `transformPost`. Drafts still run every content hook; they are
+   collected in `ctx.drafts` and only included in output when `includeDrafts`
+   is true. Files with `type: page` (or legacy `isPage: true`) go to `pages`;
+   files with `collection` go to `ctx.collections[name]`; everything else goes
+   to `posts`.
+3. **Content loaded / collections / menu / islands** — run `contentLoaded`
+   (content arrays are mutable), then `collections` hooks and normalize the
+   definitions (unknown referenced collections throw), append page entries with
+   `menu: main` sorted by `weight` descending unless `mergePageMenu` is false,
+   and run `menu` then `islands` hooks. The caller's menu is never mutated.
+4. **Sort** — sort posts/pages with `site.sort` and each collection with its
+   own `sort` (falling back to `site.sort.posts`), then run the `sort` hook.
+   The hook sees `{ posts, pages, collections }` and can mutate or replace the
+   arrays.
+5. **Taxonomies** — run the `taxonomies` hook, resolve enabled definitions, and
+   prepare the taxonomy results. `buildTaxonomy` runs later after rendering.
+6. **Render entries** — render posts, pages, then collection entries. Posts and
+   collections get previous/next neighbors (collections only when
+   `previousNext !== false`); pages do not. Template selection: named
+   `entryTemplates[frontmatter.template]`, otherwise `PageTemplate` for pages
+   and `PostTemplate` for everything else; then the `resolveTemplate` hook
+   chains the final component. Output path comes from
+   `entryOutputPath(post.slug, site.urlStyle)` (`<slug>.html` or
+   `<slug>/index.html`). Every HTML document runs through `transformHtml`
+   before `writeOutput` writes it.
+7. **Listings** — `postsIndex` (default `basePath: ''`, `title: 'Posts'`,
+   `pageSize: site.pageSize`) writes the main listing unless `false`; each
+   collection listing writes unless `listing: false`. `writePaginated` writes
+   page 1 as `<basePath>/index.html` and later pages as
+   `<basePath>/page/<n>.html`.
+8. **Taxonomy pages** — `buildTaxonomy` for each enabled taxonomy reads values
+   from posts only (via `key`), calls `writePaginated` per name, and writes
+   `<name>/index.html` for the taxonomy index.
+9. **404** — `templates.NotFoundTemplate` -> `filenames.notFound` (default
+   `404.html`) when `generate404 !== false` and a template exists.
+10. **SEO** — `buildSitemap` (main listing, posts, pages, collection entries
+    and listings, enabled taxonomies, custom sitemap filename) when
+    `generateSitemap !== false`, and `buildRobotsTxt` when
+    `generateRobotsTxt !== false`, with `sitemap` / `robotsTxt` hooks. The
+    robots sitemap line uses the configured sitemap filename and is omitted
+    when sitemap generation is off.
+11. **Static assets** — when `copyStatic !== false` and `staticDir` is set,
+    each file goes through `transformStaticFile` then is copied preserving
+    relative paths.
+12. **Styles** — when `useKinu !== false`, `kinuStylesheetPath` is prepended to
+    `stylesheetPath` (either input may be absent). The result goes through
+    `styles` and is written to `filenames.styles` (default `styles.css`) only
+    when non-empty. `stylesheetPath` is optional; no dummy stylesheet needed.
+13. **Islands** — each `site.islandEntrypoints` entry is bundled with
+    `Bun.build({ target: 'browser', minify: true, ...site.islandBuild, write:
+    false })` and named with `islandScriptFile(entrypoint)` (e.g. `islands.tsx`
+    -> `islands.js`). Each output artifact is passed to
+    `transformBundledIsland` and then written by `writeOutput`; chunks and
+    sourcemaps are handled too.
+14. **Build end** — run `buildEnd`; `ctx.emitFile(path, content)` writes extra
     files under `distributionDir` and rejects path traversal.
+    `ctx.emitFileTo(directory, path, content)` writes inside `distributionDir`
+    or a directory approved by `site.extraOutputDirs`; anything else throws.
+    Build duration is logged to `site.logger` or `console.log`, unless
+    `quiet: true`.
 
 `writePaginated` writes page 1 as `<basePath>/index.html` (or `/` for the
-homepage) and pages 2+ as `<basePath>/page/<n>.html`. `basePath` has no leading
-slash (e.g. `tags/bun`). `writePaginated`, `buildTaxonomy`, `buildSitemap`, and
-`buildRobotsTxt` accept optional transform callbacks used by the build to run
-plugin hooks.
+root) and pages 2+ as `<basePath>/page/<n>.html`; it accepts an optional
+`pageSize`. `basePath` has no leading slash (e.g. `tags/bun`).
+`writePaginated`, `buildTaxonomy`, `buildSitemap`, and `buildRobotsTxt` accept
+optional transform callbacks used by the build to run plugin hooks.
 
 Important: the build **does not clean** `distributionDir`. Stale files remain
-until removed. `pageSize` must be >= 1.
+until removed. `pageSize` must be >= 1, `readingTimeWpm` must be > 0, and
+`urlStyle` must be `flat` or `directory`.
 
 ## Data model
 
 - `SiteConfig` (`src/types/SiteConfig.ts`) — all site options. Required fields
-  include title/description/author/siteUrl, directory paths,
-  `stylesheetPath`, `menu`, `pageSize`, and verification strings. Optional:
+  include title/description/author/siteUrl, `contentDir`, `distributionDir`,
+  `menu`, `pageSize`, and verification strings. `staticDir` and
+  `stylesheetPath` are optional. Feature and output options include:
+  `includeDrafts`, `generateSitemap`, `generateRobotsTxt`, `generate404`,
+  `copyStatic`, `mergePageMenu`, `quiet`, `logger`, `readingTimeWpm`,
+  `urlStyle`, `filenames`, `extraOutputDirs`, `islandBuild`, `sort`,
+  `collections`, `taxonomies`, `postsIndex`, `frontmatter`, `markdown`, `mdx`,
   `rssUrl` (reserved; no feed writer), `islandEntrypoints`, `useKinu`
   (default `true`), `kinuStylesheetPath` (required unless `useKinu: false`),
-  `contentExtensions` (default `['.md', '.mdx']`). Extra keys are allowed via
-  an index signature; `SiteConfig<TExtensions>` types them.
+  and `contentExtensions` (default `['.md', '.mdx']`). Extra keys are allowed
+  via an index signature; `SiteConfig<TExtensions>` types them. Config option
+  types live beside SiteConfig (`Sort.ts`, `Taxonomy.ts`, `Collection.ts`,
+  `Frontmatter.ts`, `Render.ts`, `Output.ts`); defaults and normalization live
+  in `src/config.ts`.
 - `Post` (`src/types/Post.ts`) — title, date, slug, body (HTML), description,
-  image, authorAvatar, categories, tags, readingTime, isPage, island,
-  menuName, menuWeight, `frontmatter` (full parsed object). Indexable for
-  custom/plugin fields.
-- `TemplateConfig<TSite>` (`src/types/TemplateConfig.ts`) — maps the four
-  templates: `PostTemplate`, `PostListTemplate`, `TaxonomyTemplate`,
-  `NotFoundTemplate`.
+  image, authorAvatar, categories, tags, readingTime, draft, isPage,
+  collection, templateName, weight, island, menuName, menuWeight,
+  `frontmatter` (full parsed object). Indexable for custom/plugin fields.
+- `TemplateConfig<TSite>` (`src/types/TemplateConfig.ts`) — maps
+  `PostTemplate`, optional `PageTemplate` (falls back to PostTemplate),
+  `PostListTemplate`, `TaxonomyTemplate`, optional `NotFoundTemplate`, and
+  optional `entryTemplates` (named per-entry templates).
 - `PageProps` / `PostPageProps` / `PostListProps` / `TaxonomyIndexProps` /
   `NotFoundPageProps` — template prop contracts, generic over `TSite`.
 - `HummingbunPlugin<TSite>` (`src/types/Plugin.ts`) — build-time plugin
   contract. Hooks: `config`, `buildStart`, `transformSource`,
-  `transformFrontmatter`, `transformMarkdown`, `transformBody`,
-  `transformPost`, `contentLoaded`, `menu`, `islands`, `transformHtml`,
-  `sitemap`, `robotsTxt`, `styles`, `transformStaticFile`, `buildEnd`.
-  Context types: `BuildContext`, `ContentContext`, `HtmlContext`.
+  `parseFrontmatter`, `transformFrontmatter`, `transformMarkdown`,
+  `renderMarkdown`, `renderMdx`, `transformBody`, `transformPost`,
+  `contentLoaded`, `collections`, `menu`, `islands`, `sort`, `taxonomies`,
+  `resolveTemplate`, `transformHtml`, `sitemap`, `robotsTxt`, `styles`,
+  `transformStaticFile`, `transformBundledIsland`, `buildEnd`. Context types:
+  `BuildContext`, `ContentContext`, `HtmlContext`,
+  `TemplateResolutionContext`.
 
 Server entry exports in `index.ts`: `hummingbunBuild`, `writePaginated`,
-`buildTaxonomy`, `buildSitemap`, `buildRobotsTxt`, `definePlugin`, all helpers
-from `src/helpers/helpers.ts`, and all types (including the plugin contract).
+`buildTaxonomy`, `buildSitemap`, `buildRobotsTxt`, `definePlugin`,
+`parseFrontmatter`, `parseFrontmatterBlock`, `splitFrontmatter`, all helpers
+from `src/helpers/helpers.ts` (including `entryUrl`, `entryOutputPath`,
+`listingUrl`, `outputFileName`, and `defaultOutputFilenames`), and all types
+(including the plugin contract).
 The browser helper is intentionally
 exported only as the `hummingbun/islands` subpath
 (`package.json` `exports`) so client bundles do not pull in Bun/server code.
@@ -202,15 +260,17 @@ when it needs special parsing or semantics:
 4. Document it in `example/content/content.md`.
 
 Current special cases: `draft`, `type: page` (plus legacy `isPage`), `menu`,
-`weight`, `island`, `category`/`categories`, `tags`.
+`weight`, `island`, `collection`, `template`, `category`/`categories`, `tags`.
 
 ### Add or change a plugin hook
 
 1. Add the hook signature and context fields to `src/types/Plugin.ts`.
 2. Invoke it at the right pipeline point in `src/hummingbunBuild.tsx` using
    `applyTransform` / `applySideEffectHook` from `src/plugins.ts` (or add a
-   runner there). Lower-level build functions accept transform callbacks so
-   the build can pass closures.
+   runner there; `applyFrontmatterParserHooks`, `applyRendererHooks`, and
+   `applyBundledIslandHooks` are first-result/null-aware examples).
+   Lower-level build functions accept transform callbacks so the build can
+   pass closures.
 3. Export any new context/type from `src/types/index.ts` and document it in
    `example/content/plugins.md` and `api-reference.md`.
 4. Update `example/plugins/` if the example site should demonstrate it.
@@ -223,7 +283,9 @@ Current special cases: `draft`, `type: page` (plus legacy `isPage`), `menu`,
    `src/types/*`, `src/types/TemplateConfig.ts`, `index.ts`, example
    `template/index.tsx`, and `create/template/index.tsx` if the scaffold should
    support it.
-3. Update the sitemap if the new page is indexable.
+3. Update the sitemap if the new page is indexable, and guard the output with
+   the relevant feature flag (`generateSitemap`, `generateRobotsTxt`,
+   `generate404`, etc.).
 4. Document it in `example/content/site-output.md` and add a file in
    `example/content/` if the feature is user-facing.
 
@@ -235,7 +297,10 @@ Current special cases: `draft`, `type: page` (plus legacy `isPage`), `menu`,
    `package.json` `exports` if they must not import the server pipeline.
 3. Keep TypeScript source (the package ships `.ts`/`.tsx`; Bun compiles it for
    consumers).
-4. Document it in `example/content/api-reference.md`.
+4. URL/output path helpers belong in `src/helpers/helpers.ts` and should
+   follow `entryOutputPath` / `entryUrl` / `listingUrl` conventions so menu,
+   template, and sitemap URLs stay in sync.
+5. Document it in `example/content/api-reference.md`.
 
 ### Add or change an island
 
@@ -264,15 +329,35 @@ core does not render island markup from it.
 
 - Shared shell: `example/template/Page.tsx` (head, left documentation sidebar,
   search island, footer, island script tags) and `example/template/Head.tsx`
-  (SEO/meta/JSON-LD). The sidebar is sticky on desktop and becomes a wrapped
-  top navigation row at `max-width: 960px`; the active link is matched against
-  `canonicalUrl`.
-- Entry rendering: `example/template/PostPage.tsx`.
-- Listings: `example/template/PostList.tsx` (cards + pagination).
+  (SEO/meta/JSON-LD). The sidebar is sticky on desktop and becomes a
+  right-side drawer at `max-width: 960px` (close button at the top left, search
+  at the top, brand hidden), toggled by the mobile bar button in
+  `Page.tsx` and the client handler in `example/islands.tsx`; the active link
+  is matched against `canonicalUrl`. The sidebar groups page menu entries into
+  Basics and Advanced sections using the `docsNav` custom field in
+  `example/user.config.ts`; each section lists page slugs and `Page.tsx`
+  resolves them with `entryUrl`.
+- Entry rendering: `example/template/PostPage.tsx` (uses `entryUrl` for
+  canonical/previous/next links). `example/template/Page.tsx` resolves the
+  stylesheet with `outputFileName`.
+- Listings: `example/template/PostList.tsx` (cards + pagination). The root
+  listing title is `Last Update` via `postsIndex`; its page 1 renders the home
+  landing sections from `example/template/HomeLanding.tsx`, the latest posts in
+  `example/template/HomeUpdates.tsx`, and the sign-off in
+  `example/template/HomeSignoff.tsx`, while page 2 and other listings keep the
+  post cards and pagination. The sign-off replaces the default `Page` footer
+  through the optional `footer` prop, and its `Last Update` link targets the
+  home update section.
 - Taxonomy indexes: `example/template/TaxonomyIndex.tsx`.
-- Example content plugins: `example/plugins/` (code blocks, math, search
-  index, TOC). They are wired in `example/plugins/index.ts` and used by
-  `example/hummingbun.tsx`.
+- Template selection: the example wires `PostTemplate`, `PostListTemplate`,
+  `TaxonomyTemplate`, and `NotFoundTemplate`. `TemplateConfig` also supports
+  optional `PageTemplate` (falling back to PostTemplate) and `entryTemplates`,
+  and plugins can use `resolveTemplate`. Keep these paths in sync with
+  `TemplateConfig`.
+- Example content plugins: `example/plugins/` (syntax highlighting, code
+  blocks, math, search index, TOC). They are wired in `example/plugins/index.ts`
+  and used by `example/hummingbun.tsx`. The search plugin skips drafts and
+  builds URLs with `entryUrl`; `syntax-highlight.ts` runs before `code-blocks.ts`.
 - Shared components: `example/components/Counter.tsx`,
   `example/components/Search.tsx`, and `example/components/Callout.tsx`.
   `example/components/Island.tsx` wraps a component with `data-island` and
@@ -293,7 +378,10 @@ core does not render island markup from it.
   the Ubuntu Font Licence file with them when adding or replacing fonts.
 - Keep docs in `example/content/` accurate when behavior changes. Pages are
   created with `type: page`, `menu: main`, and `weight`; the menu is built
-  from those weights.
+  from those weights. The Basic pages are getting-started, configuration,
+  content, templates, and deployment; everything else is Advanced and is
+  listed under the Advanced `docsNav` section, which opens with
+  `introduction-to-advanced.md`.
 
 ### Update the scaffolder
 
@@ -303,6 +391,9 @@ core does not render island markup from it.
   `cd create && bun build cli.ts --outfile cli.js --target bun`.
 - The scaffold's `Page.tsx` is intentionally simpler than the example's
   Ubuntu-themed design; do not copy example styling there unless intended.
+- Scaffold templates use `entryUrl(post.slug, site)` and
+  `outputFileName(site, ...)` so generated sites follow `urlStyle` and custom
+  `filenames`; keep them in sync with the example templates.
 - Keep `$PROJECT_NAME` placeholders in scaffold files.
 
 ## CI and deployment
@@ -331,41 +422,74 @@ scaffold's separate deploy workflow; keep it updated for generated sites.
   Import from `'hummingbun'` / `'hummingbun/islands'`.
 - `siteUrl` should not have a trailing slash (code builds
   `${siteUrl}/...`).
-- Pages (`type: page`) are excluded from homepage/taxonomies but are included
-  in the sitemap; posts are the opposite for homepage/taxonomies.
-- Posted menu entries come only from pages with `menu: main`; weights sort
-  descending. Base `site.menu` items are not sorted.
-- Frontmatter detection is line-based: a leading `---` block, YAML unless the
-  block contains `=`. Frontmatter is optional. `.mdx` content is compiled by
-  `@mdx-js/mdx` with Preact's JSX runtime; every other configured extension
-  uses `Bun.markdown.html`.
+- Posts appear on the main listing and contribute to taxonomies; pages and
+  collection entries do not. All three are rendered and included in the
+  sitemap. Collection entries get their own listing and previous/next chain.
+- Posted menu entries come only from pages with `menu: main` and are merged
+  unless `mergePageMenu: false`; weights sort descending. Base `site.menu`
+  items are not sorted. Menu URLs use `entryUrl` and therefore `urlStyle`.
+- Frontmatter is optional. Plugin `parseFrontmatter` hooks run first; then
+  `site.frontmatter.parse`; then the built-in parser. The built-in parser uses
+  configured delimiters (default `---`), tries YAML first, and falls back to
+  TOML only when the block is not a YAML mapping. Do not reintroduce the old
+  `block.includes('=')` heuristic. `.mdx` content is compiled by
+  `@mdx-js/mdx` with Preact's JSX runtime unless a `renderMdx` hook or
+  `mdx.render` replaces it; every other configured extension uses
+  `Bun.markdown.html` unless `renderMarkdown`/`markdown.render` replaces it.
 - `@mdx-js/mdx` is a runtime dependency; MDX content can import files relative
   to the content file and is evaluated at build time (trusted content).
+  `mdx.remarkPlugins` and `mdx.rehypePlugins` are passed to `evaluate`.
+- Drafts are not short-circuited: they run every content hook, are collected in
+  `ctx.drafts`, and are excluded from output arrays unless `includeDrafts` is
+  true. Plugins must check `post.draft` (or `ctx.isDraft`) before emitting
+  public artifacts such as the search index.
 - Plugins run in `enforce` order. Transform hooks chain when they return a
   value; returning `undefined` keeps the previous value. `config` partials are
-  shallow-merged. `transformHtml` covers post/page/listing/taxonomy/not-found;
-  `islands` runs before templates render.
+  shallow-merged. `parseFrontmatter`, `renderMarkdown`, and `renderMdx` are
+  first-result hooks; `transformBundledIsland` runs per emitted island
+  artifact and may return `null` to skip it. `transformHtml` covers post, page,
+  collection, listing, taxonomy, and not-found documents. `islands` runs before
+  templates render; `sort` runs after configured sorting and before listings,
+  render, and previous/next; `taxonomies` runs before taxonomy pages.
 - The example uses `useKinu: true`; its `kinuStylesheetPath` is
   `../node_modules/kinu/dist/index.css` because deps are hoisted. `useKinu:
-  false` skips Kinu and makes `kinuStylesheetPath` unnecessary. The example's
-  math plugin resolves KaTeX through `Bun.resolveSync`, appends KaTeX CSS in
-  `styles`, and emits WOFF2 fonts with `ctx.emitFile` in `buildEnd`.
-- `Bun.build` is called for island entrypoints from the site cwd; the output
-  name is derived from the basename after stripping `.ts`/`.tsx`.
+  false` skips Kinu and makes `kinuStylesheetPath` unnecessary. Both
+  `stylesheetPath` and `staticDir` are optional; styles are written only when
+  the concatenated source or a `styles` hook produces non-empty CSS. The
+  example's math plugin resolves KaTeX through `Bun.resolveSync`, appends
+  KaTeX CSS in `styles`, and emits WOFF2 fonts with `ctx.emitFile` in
+  `buildEnd`.
+- `Bun.build` is called for island entrypoints from the site cwd with
+  `write: false`; the output name is derived from the basename after stripping
+  `.ts`/`.tsx`. `site.islandBuild` overrides Bun options but cannot override
+  entrypoints, outdir, naming, root, or write mode. Artifacts are read from
+  `result.outputs`, passed through `transformBundledIsland`, then written with
+  `writeOutput`.
 - The example workspace's dependencies are hoisted to the root `node_modules`,
   so its `kinuStylesheetPath` is `../node_modules/kinu/dist/index.css`. A
   scaffolded site, which is not a workspace, uses
   `node_modules/kinu/dist/index.css`.
 - The build does not clear `dist/`; stale output can hide removed content.
-- The example `Page.tsx` links only `/styles.css`, which already contains
-  `static/main.css`; static files are still copied into `dist/`.
+- The example `Page.tsx` links `outputFileName(site, 'styles')` (default
+  `styles.css`), which already contains `static/main.css`; static files are
+  still copied into `dist/`. Templates use `entryUrl(post.slug, site)` so
+  directory-style URLs keep working.
+- `urlStyle` governs entry output paths, menu URLs, sitemap entry URLs, and the
+  `entryUrl`/`entryOutputPath` helpers. Listing and taxonomy paths use
+  directory-style `index.html` output independent of `urlStyle`. Custom
+  `filenames` (styles, notFound, sitemap, robotsTxt) are relative to
+  `distributionDir` and validated; robots points at `filenames.sitemap`.
 - Custom frontmatter keys appear at the top level of `Post` (except the
   reserved core/control keys) and in `post.frontmatter`; use `post.frontmatter`
   for the raw parsed values.
 - Taxonomy names and `writePaginated` `basePath` reject `.` / `..` path
   segments (via `src/paths.ts`) so content cannot write outside the intended
   output directory. `ctx.emitFile` and transformed static paths also reject
-  escapes from `distributionDir`.
+  escapes from `distributionDir`. `ctx.emitFileTo` only accepts
+  `distributionDir` or `site.extraOutputDirs`; no other directory is writable
+  through it.
+- A collection referenced by frontmatter must be defined in `site.collections`
+  or registered by a `collections` hook, otherwise the build throws.
 - Markdown raw HTML, MDX evaluation, templates, and plugins are trusted
   build-time code. The library does not sandbox them; docs warn users not to
   build untrusted content and not to put secrets in content/config/island props.
@@ -376,15 +500,19 @@ scaffold's separate deploy workflow; keep it updated for generated sites.
 | Need | File |
 | --- | --- |
 | Change build order or outputs | `src/hummingbunBuild.tsx` |
+| Change config defaults/normalization | `src/config.ts` |
+| Change frontmatter splitting/parsing | `src/frontmatter.ts` |
+| Change built-in sorting | `src/sort.ts` |
 | Change pagination paths | `src/writePaginated.tsx` |
-| Change category/tag output | `src/buildTaxonomy.tsx` |
+| Change taxonomy output | `src/buildTaxonomy.tsx` |
 | Change sitemap URLs | `src/buildSitemap.tsx` |
 | Change crawler rules | `src/buildRobotsTxt.tsx` |
-| Add shared logic | `src/helpers/helpers.ts` |
+| Add shared logic or URL/output helpers | `src/helpers/helpers.ts` |
 | Change plugin contract or hooks | `src/types/Plugin.ts` |
 | Change hook scheduling / definePlugin | `src/plugins.ts` |
 | Change build-time plugin order | `src/hummingbunBuild.tsx` |
-| Change output path validation | `src/paths.ts` |
+| Change island bundling or artifact hook | `src/hummingbunBuild.tsx` |
+| Change output path validation | `src/paths.ts`, `src/output.ts` |
 | Change island mount behavior | `src/islands.tsx` |
 | Change config/type contracts | `src/types/` |
 | Change example docs | `example/content/` |

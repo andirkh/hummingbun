@@ -1,5 +1,5 @@
 import { Prose, Badge } from 'kinu';
-import { absoluteUrl, excerpt, toISODate } from 'hummingbun';
+import { absoluteUrl, entryUrl, excerpt, toISODate } from 'hummingbun';
 import type { PostPageProps } from 'hummingbun';
 import Page from './Page';
 import type { ExampleSiteConfig } from '../site.config';
@@ -18,7 +18,7 @@ function PostPage({
       title={post.title}
       description={post.description || excerpt(post)}
       site={site}
-      canonicalUrl={absoluteUrl(`${post.slug}.html`, site.siteUrl)}
+      canonicalUrl={absoluteUrl(entryUrl(post.slug, site), site.siteUrl)}
       imageUrl={absoluteUrl('/favicon.png', site.siteUrl)}
       pageType={post.isPage ? 'website' : 'article'}
       publishedTime={toISODate(post.date)}
@@ -69,7 +69,7 @@ function PostPage({
         {!post.isPage && (previous || next) && (
           <nav class="post-siblings" aria-label="More posts">
             {previous ? (
-              <a href={`/${previous.slug}.html`} class="nav-link">
+              <a href={entryUrl(previous.slug, site)} class="nav-link">
                 <span class="nav-link-label">Older</span>
                 ← {previous.title}
               </a>
@@ -77,7 +77,7 @@ function PostPage({
               <span />
             )}
             {next ? (
-              <a href={`/${next.slug}.html`} class="nav-link nav-link-next">
+              <a href={entryUrl(next.slug, site)} class="nav-link nav-link-next">
                 <span class="nav-link-label">Newer</span>
                 {next.title} →
               </a>

@@ -1,12 +1,15 @@
 ---
 title: Islands
-description: Add client-side Preact interactivity to selected parts of static pages.
+description: Advanced client-side Preact interactivity for selected parts of static pages.
 date: 2025-01-14
 type: page
 menu: main
-weight: 40
+weight: 30
 toc: true
 ---
+
+Islands are optional. A site with only static pages does not need any client
+JavaScript.
 
 An island is a small Preact component that is mounted in the browser on an
 otherwise static page. Hummingbun does not hydrate pages automatically: it
@@ -126,9 +129,9 @@ client script, or display metadata.
 Islands become much more useful when the build prepares their data. The
 example site does this in three pieces:
 
-1. The **search plugin** collects every post and page in `transformPost` and
-   writes `dist/search-index.json` with `ctx.emitFile` in `buildEnd`. See
-   [Plugins](/plugins.html).
+1. The **search plugin** collects every published post, page, and collection
+   entry in `transformPost`, skips drafts, and writes `dist/search-index.json`
+   with `ctx.emitFile` in `buildEnd`. See [Plugins](/plugins.html).
 2. `site.searchIndexUrl` is a custom config field that holds the URL of that
    JSON file. The template passes it to the island as JSON props:
 
@@ -155,6 +158,31 @@ artifact; it does not need to know how the index was produced.
 A plugin can also add island entrypoints through its `islands` hook. The hook
 runs before templates render, so `site.islandEntrypoints` already contains the
 final list when `Page.tsx` emits script tags.
+
+## Bundler options and post-processing
+
+`site.islandBuild` passes overrides to `Bun.build`, such as `minify: false`,
+`sourcemap: 'external'`, or `splitting: true`. The defaults remain
+`target: 'browser'` and `minify: true`.
+
+Every artifact emitted for an island (the script, chunks, source maps, and
+assets) runs through the `transformBundledIsland` hook before it is written.
+A plugin can add a license banner or wrapper without editing the client
+entrypoint:
+
+```ts
+definePlugin({
+  name: 'site:banner',
+  transformBundledIsland(island) {
+    if (island.path.endsWith('.js') && typeof island.content === 'string') {
+      return { ...island, content: `/* © My Site */\n${island.content}` };
+    }
+  },
+});
+```
+
+See [Configuration](/configuration.html) and
+[Plugins](/plugins.html#post-processing-bundled-island-javascript).
 
 ## Notes and limits
 

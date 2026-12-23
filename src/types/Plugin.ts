@@ -1,6 +1,20 @@
+import type { ComponentType } from "preact";
+import type { CollectionDefinition } from "./Collection";
+import type { FrontmatterResult } from "./Frontmatter";
 import type { MaybePromise } from "./MaybePromise";
 import type { Post } from "./Post";
+import type { PostPageProps } from "./PostPageProps";
+import type { BundledIsland } from "./Output";
 import type { MenuItem, SiteConfig, SiteConfigBase } from "./SiteConfig";
+import type { SortEntries } from "./Sort";
+import type { TaxonomyDefinition } from "./Taxonomy";
+
+/**
+ * Template component accepted by `resolveTemplate`. The site prop is typed as
+ * `any` so generic plugins remain assignable to plugin arrays with a more
+ * specific site config.
+ */
+type EntryTemplateComponent = ComponentType<PostPageProps<any>>;
 
 /**
  * Shared state for one build. Passed to every plugin hook. Plugins can use
@@ -13,6 +27,16 @@ type BuildContext<TSite extends SiteConfigBase = SiteConfig> = {
   /** Mutable content list. Available after the content-loading phase starts. */
   posts: Post[];
   pages: Post[];
+  /**
+   * Collection entries keyed by collection name. Entries with
+   * `collection: <name>` frontmatter are grouped here.
+   */
+  collections: Record<string, Post[]>;
+  /**
+   * Entries marked as drafts, even when `includeDrafts` is false. Use this
+   * (or `post.draft`) to inspect unfinished content from plugins.
+   */
+  drafts: Post[];
   /** Mutable shared state for the current build. Use namespaced keys. */
   data: Record<string, unknown>;
   /**
@@ -20,6 +44,16 @@ type BuildContext<TSite extends SiteConfigBase = SiteConfig> = {
    * directory; paths that escape it are rejected.
    */
   emitFile(path: string, content: string | Uint8Array): Promise<void>;
+  /**
+   * Write a file inside an approved output directory. `directory` must match
+   * `distributionDir` or an entry in `site.extraOutputDirs`; `path` is
+   * resolved inside that directory.
+   */
+  emitFileTo(
+    directory: string,
+    path: string,
+    content: string | Uint8Array,
+  ): Promise<void>;
 };
 
 type ContentContext<TSite extends SiteConfigBase = SiteConfig> =
@@ -35,18 +69,28 @@ type ContentContext<TSite extends SiteConfigBase = SiteConfig> =
      * value passed through the `transformFrontmatter` chain.
      */
     frontmatter: Record<string, unknown>;
+    /** Whether the current frontmatter marks the entry as a draft. */
+    isDraft: boolean;
     /** The post once it exists (available to `transformPost`). */
     post?: Post;
   };
 
-type HtmlKind = "post" | "page" | "listing" | "taxonomy" | "not-found";
+type HtmlKind =
+  | "post"
+  | "page"
+  | "collection"
+  | "listing"
+  | "taxonomy"
+  | "not-found";
 
 type HtmlInfo = {
   /** Output path relative to `distributionDir`, e.g. `guides/hello.html`. */
   path: string;
   kind: HtmlKind;
-  /** Present for post and page renders. */
+  /** Present for post, page, and collection entry renders. */
   post?: Post;
+  /** Present for collection entry renders. */
+  collection?: string;
   /** Present for listings and the taxonomy index. */
   title?: string;
   /** Present for paginated listings. */
@@ -57,12 +101,25 @@ type HtmlInfo = {
   /** Present for paginated listings: the posts on this page. */
   items?: Post[];
   /** Present for the taxonomy index. */
-  label?: "categories" | "tags";
+  label?: string;
   names?: string[];
 };
 
 type HtmlContext<TSite extends SiteConfigBase = SiteConfig> =
   BuildContext<TSite> & HtmlInfo;
+
+type TemplateResolutionContext<TSite extends SiteConfigBase = SiteConfig> =
+  BuildContext<TSite> & {
+    /** The entry being rendered. */
+    post: Post;
+    isPage: boolean;
+    /** The `template` frontmatter value, when present. */
+    templateName?: string;
+    /** The collection name, when the entry belongs to a collection. */
+    collection?: string;
+    /** The template selected before plugins ran. */
+    defaultTemplate: EntryTemplateComponent;
+  };
 
 type StaticFile = {
   /** Path relative to `staticDir` and `distributionDir`. */
@@ -107,6 +164,15 @@ type HummingbunPlugin<TSite extends SiteConfigBase = SiteConfig> = {
     ctx: ContentContext<TSite>,
   ) => MaybePromise<string | void>;
 
+  /**
+   * Per content file: return a parsed frontmatter/body result to bypass the
+   * built-in parser. Return `undefined` to use the next plugin or the default.
+   */
+  parseFrontmatter?: (
+    source: string,
+    ctx: ContentContext<TSite>,
+  ) => MaybePromise<FrontmatterResult | void>;
+
   /** Per content file: parsed frontmatter. Return a replacement object. */
   transformFrontmatter?: (
     frontmatter: Record<string, unknown>,
@@ -116,6 +182,26 @@ type HummingbunPlugin<TSite extends SiteConfigBase = SiteConfig> = {
   /** Per content file: Markdown or MDX source, before rendering. */
   transformMarkdown?: (
     markdown: string,
+    ctx: ContentContext<TSite>,
+  ) => MaybePromise<string | void>;
+
+  /**
+   * Per content file: render a non-MDX Markdown source to HTML. Return a
+   * string to replace `Bun.markdown.html`, or `undefined` to use the next
+   * plugin or configured renderer.
+   */
+  renderMarkdown?: (
+    source: string,
+    ctx: ContentContext<TSite>,
+  ) => MaybePromise<string | void>;
+
+  /**
+   * Per content file: render an MDX source to HTML. Return a string to replace
+   * the built-in MDX evaluator, or `undefined` to use the next plugin or
+   * configured renderer.
+   */
+  renderMdx?: (
+    source: string,
     ctx: ContentContext<TSite>,
   ) => MaybePromise<string | void>;
 
@@ -134,6 +220,34 @@ type HummingbunPlugin<TSite extends SiteConfigBase = SiteConfig> = {
   /** After every content file is loaded. The post/page arrays are mutable. */
   contentLoaded?: (ctx: BuildContext<TSite>) => MaybePromise<void>;
 
+  /**
+   * Resolve or reorder posts, pages, and collection entries after the
+   * configured sorting and before previous/next links and listings are built.
+   * Mutate arrays in place or return replacement arrays.
+   */
+  sort?: (
+    entries: SortEntries,
+    ctx: BuildContext<TSite>,
+  ) => MaybePromise<SortEntries | void>;
+
+  /**
+   * Register or adjust taxonomy definitions before archives and the sitemap
+   * are generated.
+   */
+  taxonomies?: (
+    taxonomies: TaxonomyDefinition[],
+    ctx: BuildContext<TSite>,
+  ) => MaybePromise<TaxonomyDefinition[] | void>;
+
+  /**
+   * Register or adjust content collections before entries are resolved for
+   * rendering and listing.
+   */
+  collections?: (
+    collections: CollectionDefinition[],
+    ctx: BuildContext<TSite>,
+  ) => MaybePromise<CollectionDefinition[] | void>;
+
   /** Adjust the site menu after page menu entries have been added. */
   menu?: (
     menu: MenuItem[],
@@ -149,6 +263,16 @@ type HummingbunPlugin<TSite extends SiteConfigBase = SiteConfig> = {
     entrypoints: string[],
     ctx: BuildContext<TSite>,
   ) => MaybePromise<string[] | void>;
+
+  /**
+   * Choose the Preact template used to render one entry. Receives the
+   * currently selected template and returns a replacement, or `undefined` to
+   * keep it.
+   */
+  resolveTemplate?: (
+    template: EntryTemplateComponent,
+    ctx: TemplateResolutionContext<TSite>,
+  ) => MaybePromise<EntryTemplateComponent | void>;
 
   /** Transform every generated HTML document before it is written. */
   transformHtml?: (
@@ -172,6 +296,16 @@ type HummingbunPlugin<TSite extends SiteConfigBase = SiteConfig> = {
   styles?: (css: string, ctx: BuildContext<TSite>) => MaybePromise<string | void>;
 
   /**
+   * Transform each bundled island artifact (JavaScript, source maps, chunks,
+   * assets) before it is written. Return a replacement artifact, `null` to
+   * skip it, or `undefined` to keep it.
+   */
+  transformBundledIsland?: (
+    island: BundledIsland,
+    ctx: BuildContext<TSite>,
+  ) => MaybePromise<BundledIsland | null | void>;
+
+  /**
    * Transform one static file before it is copied. Return `null` to skip the
    * file, or a replacement `{ path, content }` object.
    */
@@ -187,6 +321,7 @@ type HummingbunPlugin<TSite extends SiteConfigBase = SiteConfig> = {
 export type {
   BuildContext,
   ContentContext,
+  EntryTemplateComponent,
   HtmlContext,
   HtmlInfo,
   HtmlKind,
@@ -195,5 +330,6 @@ export type {
   SitemapEntry,
   SitemapTransformer,
   StaticFile,
+  TemplateResolutionContext,
   TextTransformer,
 };

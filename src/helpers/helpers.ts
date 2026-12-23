@@ -1,4 +1,16 @@
-import type { Post } from "../types";
+import type {
+  OutputFilenameKey,
+  OutputFilenames,
+  Post,
+  UrlStyle,
+} from "../types";
+
+const defaultOutputFilenames: OutputFilenames = {
+  styles: "styles.css",
+  notFound: "404.html",
+  sitemap: "sitemap.xml",
+  robotsTxt: "robots.txt",
+};
 
 function toArray(v: unknown): string[] {
   if (!v) return [];
@@ -70,6 +82,68 @@ function islandScriptFile(entrypoint: string): string {
   return `${basename.replace(/\.tsx?$/, "")}.js`;
 }
 
+/**
+ * Resolve the output filename for a generated core asset, applying the
+ * built-in defaults when `site.filenames` does not override it.
+ */
+function outputFileName(
+  site: { filenames?: Partial<OutputFilenames> } | undefined,
+  key: OutputFilenameKey,
+): string {
+  return site?.filenames?.[key] ?? defaultOutputFilenames[key];
+}
+
+type UrlStyleInput = UrlStyle | { urlStyle?: UrlStyle };
+
+function resolveUrlStyle(input?: UrlStyleInput): UrlStyle {
+  if (typeof input === "string") return input;
+  return input?.urlStyle ?? "flat";
+}
+
+function trimSlashes(path: string): string {
+  return path.replace(/^\/+|\/+$/g, "");
+}
+
+function encodePathSegments(path: string): string {
+  return trimSlashes(path)
+    .split("/")
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join("/");
+}
+
+/**
+ * Output path for a post, page, or collection entry, relative to
+ * `distributionDir`. With `urlStyle: "flat"` this is `<slug>.html`; with
+ * `"directory"` it is `<slug>/index.html`.
+ */
+function entryOutputPath(slug: string, style: UrlStyleInput = "flat"): string {
+  const clean = trimSlashes(slug);
+  return resolveUrlStyle(style) === "directory"
+    ? `${clean}/index.html`
+    : `${clean}.html`;
+}
+
+/**
+ * Site-relative URL for a post, page, or collection entry. Matches
+ * `entryOutputPath`, so templates and sitemaps follow `site.urlStyle`.
+ */
+function entryUrl(slug: string, style: UrlStyleInput = "flat"): string {
+  const encoded = encodePathSegments(slug);
+  return resolveUrlStyle(style) === "directory"
+    ? `/${encoded}/`
+    : `/${encoded}.html`;
+}
+
+/**
+ * Site-relative URL for a paginated listing at `basePath`. An empty basePath
+ * resolves to the site root.
+ */
+function listingUrl(basePath = ""): string {
+  const encoded = encodePathSegments(basePath);
+  return encoded ? `/${encoded}/` : "/";
+}
+
 export {
   toArray,
   toISODate,
@@ -81,4 +155,9 @@ export {
   escapeXml,
   joinPath,
   islandScriptFile,
+  defaultOutputFilenames,
+  outputFileName,
+  entryOutputPath,
+  entryUrl,
+  listingUrl,
 };
