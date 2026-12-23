@@ -1,0 +1,197 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>API Reference · Hummingbun</title><meta name="description" content="Advanced reference for exports, helpers, plugin contracts, and subpaths available from the hummingbun package."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="API Reference · Hummingbun"/><meta property="og:description" content="Advanced reference for exports, helpers, plugin contracts, and subpaths available from the hummingbun package."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/api-reference.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="API Reference · Hummingbun"/><meta name="twitter:description" content="Advanced reference for exports, helpers, plugin contracts, and subpaths available from the hummingbun package."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/api-reference.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link is-active" aria-current="page">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">API Reference</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#build-function">Build function</a></li><li class="post-toc-item post-toc-depth-2"><a href="#lower-level-build-functions">Lower-level build functions</a></li><li class="post-toc-item post-toc-depth-2"><a href="#plugin-helper">Plugin helper</a></li><li class="post-toc-item post-toc-depth-2"><a href="#frontmatter-helpers">Frontmatter helpers</a></li><li class="post-toc-item post-toc-depth-2"><a href="#server-helpers">Server helpers</a></li><li class="post-toc-item post-toc-depth-2"><a href="#client-islands-helper">Client islands helper</a></li><li class="post-toc-item post-toc-depth-2"><a href="#types">Types</a></li><li class="post-toc-item post-toc-depth-2"><a href="#package-layout">Package layout</a></li></ul></nav><div class="post-content" k="prose"><p>The package exposes two subpaths:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { hummingbunBuild } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+<span class="hljs-keyword">import</span> { mountIslands } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun/islands&#x27;</span>;
+</code></pre></figure>
+<p>The main entry point is for server-side builds and templates. The
+<code>hummingbun/islands</code> entry point is a small browser-safe helper for client
+entrypoints; keep it separate so client bundles do not pull in the Bun-based
+build code.</p>
+<h2 id="build-function">Build function</h2>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts">hummingbunBuild&lt;<span class="hljs-title class_">TSite</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">SiteConfigBase</span> = <span class="hljs-title class_">SiteConfig</span>&gt;(
+  <span class="hljs-attr">site</span>: <span class="hljs-title class_">TSite</span>,
+  <span class="hljs-attr">templates</span>: <span class="hljs-title class_">TemplateConfig</span>&lt;<span class="hljs-title class_">TSite</span>&gt;,
+  <span class="hljs-attr">plugins</span>?: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">HummingbunPlugin</span>&lt;<span class="hljs-title class_">TSite</span>&gt;[],
+): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;
+</code></pre></figure>
+<p>Scans <code>contentDir</code>, renders every post/page/collection entry and enabled
+listing, writes the requested SEO and 404 files, copies static assets when
+enabled, bundles island entrypoints, and runs plugin hooks at each stage.
+<code>SiteConfig</code> accepts additional project-specific keys; use the generic
+<code>SiteConfig&lt;{ ... }&gt;</code> form to type them. <code>plugins</code> is optional and can contain
+any number of plugins. See <a href="/configuration.html">Configuration</a> for the full
+option list and <a href="/plugins.html">Plugins</a> for hooks.</p>
+<h2 id="lower-level-build-functions">Lower-level build functions</h2>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">writePaginated</span>({
+  site,
+  templates,
+  basePath,
+  title,
+  items,
+  pageSize?, <span class="hljs-comment">// defaults to site.pageSize</span>
+  transformHtml?, <span class="hljs-comment">// (html, info) =&gt; html | Promise&lt;html&gt;</span>
+}): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;
+</code></pre></figure>
+<p>Renders one paginated listing. <code>basePath</code> is the directory relative to
+<code>distributionDir</code> without a leading slash, e.g. <code>tags/bun</code> or <code>&quot;&quot;</code>. The
+optional <code>pageSize</code> overrides <code>site.pageSize</code> for this listing. The optional
+<code>transformHtml</code> callback runs on each listing document before it is written.</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">buildTaxonomy</span>({
+  site,
+  templates,
+  posts,
+  label, <span class="hljs-comment">// any taxonomy name, e.g. &quot;categories&quot;, &quot;tags&quot;, &quot;authors&quot;</span>
+  key,   <span class="hljs-comment">// post property/frontmatter key holding the values</span>
+  title?, <span class="hljs-comment">// human-readable title passed to TaxonomyTemplate</span>
+  transformHtml?,
+}): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">string</span>[]&gt;
+</code></pre></figure>
+<p>Builds listings and an index for a taxonomy, returning the sorted values.
+<code>label</code> is the output directory and <code>key</code> is the property to read. The optional
+<code>transformHtml</code> callback runs on taxonomy listings and on the index page.</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">buildSitemap</span>({
+  site,
+  posts,
+  pages?, <span class="hljs-comment">// optional</span>
+  categoryNames?, <span class="hljs-comment">// legacy categories list</span>
+  tagNames?, <span class="hljs-comment">// legacy tags list</span>
+  taxonomies?, <span class="hljs-comment">// [{ name, names }] complete list</span>
+  collections?, <span class="hljs-comment">// [{ name, entries, listing }]</span>
+  mainListing?, <span class="hljs-comment">// { basePath } or false; defaults to the root</span>
+  transformEntries?, <span class="hljs-comment">// (entries) =&gt; entries | Promise&lt;entries&gt;</span>
+}): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;
+</code></pre></figure>
+<p>Writes <code>filenames.sitemap</code> (default <code>sitemap.xml</code>). <code>taxonomies</code> takes
+precedence over the legacy <code>categoryNames</code>/<code>tagNames</code> options. <code>collections</code>
+adds collection entries and their listings; <code>mainListing</code> describes the main
+listing or disables its sitemap entry. <code>transformEntries</code> can add, remove, or
+rewrite URLs before XML serialization.</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">buildRobotsTxt</span>({
+  site,
+  transform?, <span class="hljs-comment">// (text) =&gt; text | Promise&lt;text&gt;</span>
+  sitemap?, <span class="hljs-comment">// URL string or false to omit the Sitemap line</span>
+}): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;
+</code></pre></figure>
+<p>Writes <code>filenames.robotsTxt</code> (default <code>robots.txt</code>), optionally replacing the
+text before writing. By default the sitemap URL uses <code>&lt;siteUrl&gt;/&lt;filenames.sitemap&gt;</code>
+and is omitted when <code>site.generateSitemap</code> is <code>false</code>.</p>
+<h2 id="plugin-helper">Plugin helper</h2>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts">definePlugin&lt;<span class="hljs-title class_">TSite</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">SiteConfigBase</span> = <span class="hljs-title class_">SiteConfig</span>&gt;(
+  <span class="hljs-attr">plugin</span>: <span class="hljs-title class_">HummingbunPlugin</span>&lt;<span class="hljs-title class_">TSite</span>&gt;,
+): <span class="hljs-title class_">HummingbunPlugin</span>&lt;<span class="hljs-title class_">TSite</span>&gt;
+</code></pre></figure>
+<p>An identity helper that gives TypeScript a place to infer a plugin's site
+config type. It is optional; a plain object works too. The plugin data shape
+and every hook are documented on the <a href="/plugins.html">Plugins</a> page.</p>
+<h2 id="frontmatter-helpers">Frontmatter helpers</h2>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">parseFrontmatter</span>(source, options?): {
+  <span class="hljs-attr">frontmatter</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">unknown</span>&gt;;
+  <span class="hljs-attr">body</span>: <span class="hljs-built_in">string</span>;
+}
+<span class="hljs-title function_">splitFrontmatter</span>(source, delimiters?): {
+  <span class="hljs-attr">block</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">body</span>: <span class="hljs-built_in">string</span>;
+} | <span class="hljs-literal">null</span>
+<span class="hljs-title function_">parseFrontmatterBlock</span>(block, format?): <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">unknown</span>&gt;
+</code></pre></figure>
+<p>These expose the built-in splitter and parsers. <code>parseFrontmatter</code> accepts
+<code>format</code> and <code>delimiters</code> from <code>FrontmatterOptions</code>, making it useful inside
+custom parser plugins. The custom <code>parse</code> and <code>detect</code> callbacks are build-time
+options handled by <code>hummingbunBuild</code>; the plugin <code>parseFrontmatter</code> hook can
+call <code>parseFrontmatter</code> as its fallback. <code>format</code> defaults to <code>&quot;auto&quot;</code>, which
+tries YAML first and falls back to TOML only when the block is not a YAML
+mapping.</p>
+<h2 id="server-helpers">Server helpers</h2>
+<p>All helpers are exported from the package root:</p>
+<table>
+<thead>
+<tr><th>Helper</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>toArray(value)</code></td><td>Wraps a scalar in an array; falsy becomes <code>[]</code>.</td></tr>
+<tr><td><code>toISODate(value)</code></td><td>Parses a date and returns <code>YYYY-MM-DD</code>, or <code>&quot;&quot;</code>.</td></tr>
+<tr><td><code>toBoolean(value)</code></td><td>True for <code>true</code> or <code>&quot;true&quot;</code>.</td></tr>
+<tr><td><code>asset(path)</code></td><td>Prefixes relative paths with <code>/</code>.</td></tr>
+<tr><td><code>absoluteUrl(path, siteUrl)</code></td><td>Joins a path to the site origin; <code>path</code> defaults to <code>&quot;/&quot;</code>.</td></tr>
+<tr><td><code>stripHtml(html)</code></td><td>Removes tags and normalizes whitespace.</td></tr>
+<tr><td><code>excerpt(post)</code></td><td>First 150 plain-text characters of a post body.</td></tr>
+<tr><td><code>escapeXml(value)</code></td><td>Escapes XML entities.</td></tr>
+<tr><td><code>joinPath(...parts)</code></td><td>Joins and URI-encodes path segments with a leading slash.</td></tr>
+<tr><td><code>islandScriptFile(entrypoint)</code></td><td>Output filename for an island entrypoint, e.g. <code>islands.js</code>.</td></tr>
+<tr><td><code>defaultOutputFilenames</code></td><td>Default paths for <code>styles</code>, <code>notFound</code>, <code>sitemap</code>, and <code>robotsTxt</code>.</td></tr>
+<tr><td><code>outputFileName(site, key)</code></td><td>Resolves a generated core filename from <code>site.filenames</code>.</td></tr>
+<tr><td><code>entryOutputPath(slug, styleOrSite?)</code></td><td>Output path for an entry: <code>&lt;slug&gt;.html</code> or <code>&lt;slug&gt;/index.html</code>.</td></tr>
+<tr><td><code>entryUrl(slug, styleOrSite?)</code></td><td>Site-relative URL matching <code>entryOutputPath</code>, e.g. <code>/about/</code> or <code>/about.html</code>.</td></tr>
+<tr><td><code>listingUrl(basePath)</code></td><td>Site-relative listing URL with a trailing slash, e.g. <code>/docs/</code>.</td></tr>
+</tbody>
+</table>
+<p><code>entryUrl</code> accepts either a <code>urlStyle</code> string (<code>&quot;flat&quot;</code> / <code>&quot;directory&quot;</code>) or
+the <code>site</code> object. In templates, pass the site so <code>site.urlStyle</code> is followed:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx">&lt;a href={<span class="hljs-title function_">entryUrl</span>(post.<span class="hljs-property">slug</span>, site)}&gt;{post.<span class="hljs-property">title</span>}&lt;/a&gt;
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">{asset(outputFileName(site,</span> &#x27;<span class="hljs-attr">styles</span>&#x27;))} /&gt;</span></span>
+</code></pre></figure>
+<p>It is normally called as <code>absoluteUrl(&quot;/slug.html&quot;, site.siteUrl)</code> when an
+absolute canonical URL is required. Use <code>absoluteUrl(entryUrl(slug, site), site.siteUrl)</code>
+for entries.</p>
+<h2 id="client-islands-helper">Client islands helper</h2>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">mountIslands</span>(
+  <span class="hljs-attr">registry</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">ComponentType</span>&lt;<span class="hljs-built_in">any</span>&gt;&gt;,
+  <span class="hljs-attr">root</span>?: <span class="hljs-title class_">ParentNode</span>,
+): <span class="hljs-built_in">void</span>
+</code></pre></figure>
+<p>Scans <code>root</code> (the document by default) for <code>[data-island]</code>, parses each
+element's <code>data-props</code> object, and renders the registered Preact component
+into that element. Also exports the <code>IslandRegistry</code> type.</p>
+<p>See <a href="/islands-in-content.html">Islands in Markdown &amp; MDX</a> for passing props
+from Markdown and MDX content.</p>
+<h2 id="types">Types</h2>
+<p>The root entry point exports:</p>
+<ul>
+<li>Configuration and content: <code>SiteConfig</code>, <code>SiteConfigBase</code>, <code>PostsIndexConfig</code>,
+<code>Post</code>, <code>MenuItem</code></li>
+<li>Templates: <code>TemplateConfig</code>, <code>PostPageProps</code>, <code>PostListProps</code>,
+<code>TaxonomyIndexProps</code>, <code>NotFoundPageProps</code>, <code>PageProps</code></li>
+<li>Plugins and hooks: <code>HummingbunPlugin</code>, <code>BuildContext</code>, <code>ContentContext</code>,
+<code>HtmlContext</code>, <code>HtmlInfo</code>, <code>HtmlKind</code>, <code>HtmlTransformer</code>,
+<code>TemplateResolutionContext</code>, <code>EntryTemplateComponent</code>, <code>SitemapEntry</code>,
+<code>SitemapTransformer</code>, <code>StaticFile</code>, <code>TextTransformer</code></li>
+<li>Configuration helpers: <code>SortConfig</code>, <code>SortEntries</code>, <code>SortKey</code>, <code>SortOrder</code>,
+<code>SortSpec</code>, <code>TaxonomiesConfig</code>, <code>TaxonomyDefinition</code>, <code>SitemapTaxonomy</code>,
+<code>CollectionDefinition</code>, <code>CollectionListingConfig</code>, <code>CollectionsConfig</code>,
+<code>SitemapCollection</code>, <code>FrontmatterOptions</code>, <code>FrontmatterParser</code>,
+<code>FrontmatterResult</code>, <code>FrontmatterFormat</code>, <code>FrontmatterDelimiters</code>,
+<code>FrontmatterDetector</code>, <code>FrontmatterContext</code>, <code>MarkdownOptions</code>, <code>MdxOptions</code>,
+<code>ContentRenderer</code>, <code>ContentRenderContext</code>, <code>BuildLogger</code>,
+<code>OutputFilenames</code>, <code>OutputFilenameKey</code>, <code>UrlStyle</code>, <code>BundledIsland</code>,
+<code>IslandBuildOptions</code></li>
+<li>Utility: <code>MaybePromise</code></li>
+</ul>
+<p>The prop and config types take an optional site-config type parameter, e.g.
+<code>SiteConfig&lt;{ searchIndexUrl: string }&gt;</code>, <code>TemplateConfig&lt;MySiteConfig&gt;</code>, and
+<code>PageProps&lt;MySiteConfig&gt;</code>. <code>HummingbunPlugin&lt;TSite&gt;</code> and its contexts are
+generic the same way. See <a href="/templates.html">Templates</a> and
+<a href="/extending.html">Extending</a> for examples.</p>
+<h2 id="package-layout">Package layout</h2>
+<table>
+<thead>
+<tr><th>Path</th><th>Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>index.ts</code></td><td>Public exports for the server/build API.</td></tr>
+<tr><td><code>src/hummingbunBuild.tsx</code></td><td>Core build pipeline and plugin hook scheduling.</td></tr>
+<tr><td><code>src/config.ts</code></td><td>Config normalization and defaults.</td></tr>
+<tr><td><code>src/frontmatter.ts</code></td><td>YAML/TOML frontmatter splitting and parsing.</td></tr>
+<tr><td><code>src/sort.ts</code></td><td>Built-in sort keys and comparators.</td></tr>
+<tr><td><code>src/output.ts</code></td><td>Boundary-checked file writers used by the pipeline.</td></tr>
+<tr><td><code>src/writePaginated.tsx</code></td><td>Paginated listing writer.</td></tr>
+<tr><td><code>src/buildTaxonomy.tsx</code></td><td>Taxonomy generation.</td></tr>
+<tr><td><code>src/buildSitemap.tsx</code></td><td>Sitemap writer.</td></tr>
+<tr><td><code>src/buildRobotsTxt.tsx</code></td><td>Robots writer.</td></tr>
+<tr><td><code>src/plugins.ts</code></td><td>Plugin ordering, hook runners, and <code>definePlugin</code>.</td></tr>
+<tr><td><code>src/islands.tsx</code></td><td>Client-side island mounting helper.</td></tr>
+<tr><td><code>src/helpers/helpers.ts</code></td><td>Shared utilities and URL/output helpers.</td></tr>
+<tr><td><code>src/types/</code></td><td>TypeScript types, including the plugin contract and config options.</td></tr>
+<tr><td><code>create/</code></td><td><code>create-hummingbun</code> scaffolder package.</td></tr>
+<tr><td><code>example/</code></td><td>This demo site, including example plugins.</td></tr>
+</tbody>
+</table>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

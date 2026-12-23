@@ -1,0 +1,351 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Extending Hummingbun · Hummingbun</title><meta name="description" content="Advanced overview of configuration, content formats, templates, and plugins."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Extending Hummingbun · Hummingbun"/><meta property="og:description" content="Advanced overview of configuration, content formats, templates, and plugins."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/extending.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Extending Hummingbun · Hummingbun"/><meta name="twitter:description" content="Advanced overview of configuration, content formats, templates, and plugins."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/extending.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link is-active" aria-current="page">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Extending Hummingbun</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#1-compose-the-site-config">1. Compose the site config</a></li><li class="post-toc-item post-toc-depth-3"><a href="#environment-specific-toggles">Environment-specific toggles</a></li><li class="post-toc-item post-toc-depth-2"><a href="#2-type-custom-config-through-templates">2. Type custom config through templates</a></li><li class="post-toc-item post-toc-depth-3"><a href="#named-templates">Named templates</a></li><li class="post-toc-item post-toc-depth-2"><a href="#3-turn-kinu-off-and-choose-your-css-source">3. Turn Kinu off and choose your CSS source</a></li><li class="post-toc-item post-toc-depth-2"><a href="#4-choose-content-formats-and-renderers">4. Choose content formats and renderers</a></li><li class="post-toc-item post-toc-depth-2"><a href="#5-make-frontmatter-yours">5. Make frontmatter yours</a></li><li class="post-toc-item post-toc-depth-3"><a href="#custom-frontmatter">Custom frontmatter</a></li><li class="post-toc-item post-toc-depth-3"><a href="#custom-frontmatter-parser">Custom frontmatter parser</a></li><li class="post-toc-item post-toc-depth-2"><a href="#6-add-collections-taxonomy-and-sorting">6. Add collections, taxonomy, and sorting</a></li><li class="post-toc-item post-toc-depth-2"><a href="#7-move-rendering-logic-into-plugins">7. Move rendering logic into plugins</a></li><li class="post-toc-item post-toc-depth-2"><a href="#how-the-example-site-is-wired">How the example site is wired</a></li></ul></nav><div class="post-content" k="prose"><p>You do not need anything on this page to build a basic site. It is the map for
+when Markdown, a few templates, and the defaults are no longer enough. If you
+would like the gentler tour first, start with
+<a href="/introduction-to-advanced.html">Introduction to Advanced</a>.</p>
+<p>The core build is intentionally small. Everything a site needs to become
+different is layered on top in this order:</p>
+<ol>
+<li><strong>Configuration</strong> — compose a base config with your own values and toggles.</li>
+<li><strong>Content</strong> — choose file extensions, use MDX, collections, and custom
+frontmatter.</li>
+<li><strong>Templates</strong> — type custom config through to your components and choose
+templates per entry.</li>
+<li><strong>Plugins</strong> — run build-time code at every step of the pipeline.</li>
+</ol>
+<p>Each layer is optional. A site with only Markdown and a few templates works
+without touching the others.</p>
+<p>The Advanced pages cover each layer in detail:</p>
+<ul>
+<li><a href="/content-organization.html">Collections, Sorting &amp; Taxonomies</a></li>
+<li><a href="/mdx.html">MDX &amp; Components</a></li>
+<li><a href="/islands.html">Islands</a> and
+<a href="/islands-in-content.html">Islands in Markdown &amp; MDX</a></li>
+<li><a href="/plugins.html">Plugins</a></li>
+<li><a href="/site-output.html">Generated Output &amp; SEO</a></li>
+<li><a href="/api-reference.html">API Reference</a></li>
+</ul>
+<h2 id="1-compose-the-site-config">1. Compose the site config</h2>
+<p>The build signature accepts an ordinary object, so a site can keep a shared
+base and spread project-specific values over it:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-comment">// site.config.ts</span>
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">SiteConfig</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-attr">siteConfig</span>: <span class="hljs-title class_">SiteConfig</span> = {
+  <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;My Site&#x27;</span>,
+  <span class="hljs-comment">// ...the required fields...</span>
+};
+
+<span class="hljs-comment">// user.config.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> userConfig = {
+  <span class="hljs-attr">searchIndexUrl</span>: <span class="hljs-string">&#x27;/search-index.json&#x27;</span>,
+};
+
+<span class="hljs-comment">// hummingbun.tsx</span>
+<span class="hljs-keyword">import</span> { hummingbunBuild } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Template</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./template&#x27;</span>;
+<span class="hljs-keyword">import</span> { plugins } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./plugins&#x27;</span>;
+<span class="hljs-keyword">import</span> { siteConfig } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./site.config&#x27;</span>;
+<span class="hljs-keyword">import</span> { userConfig } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./user.config&#x27;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>({ ...siteConfig, ...userConfig }, <span class="hljs-title class_">Template</span>, plugins);
+</code></pre></figure>
+<p><code>SiteConfig</code> has an index signature, so extra keys are valid. The generic form
+gives those keys real types:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">SiteConfig</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">ExampleSiteConfig</span> = <span class="hljs-title class_">SiteConfig</span>&lt;{
+  <span class="hljs-attr">searchIndexUrl</span>: <span class="hljs-built_in">string</span>;
+  <span class="hljs-attr">repositoryUrl</span>: <span class="hljs-built_in">string</span>;
+}&gt;;
+</code></pre></figure>
+<p>The example site keeps its base in <code>site.config.ts</code>, its custom values in
+<code>user.config.ts</code>, and types the combined shape as <code>ExampleSiteConfig</code>. See
+<a href="/configuration.html">Configuration</a> for every core field.</p>
+<h3 id="environment-specific-toggles">Environment-specific toggles</h3>
+<p>Most behavior now has a config switch rather than an implicit default. A
+preview script can opt into drafts, quiet logs, and a custom output directory
+without touching content or templates:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    ...siteConfig,
+    <span class="hljs-attr">includeDrafts</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span>,
+    <span class="hljs-attr">quiet</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">CI</span> === <span class="hljs-string">&#x27;1&#x27;</span>,
+    <span class="hljs-attr">distributionDir</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span> ? <span class="hljs-string">&#x27;dist-preview&#x27;</span> : <span class="hljs-string">&#x27;dist&#x27;</span>,
+    <span class="hljs-attr">generateSitemap</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">CI</span> !== <span class="hljs-string">&#x27;1&#x27;</span>,
+    <span class="hljs-attr">generateRobotsTxt</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">CI</span> !== <span class="hljs-string">&#x27;1&#x27;</span>,
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>A plugin's <code>config</code> hook can return the same kind of partial config when the
+choice belongs in a reusable plugin.</p>
+<h2 id="2-type-custom-config-through-templates">2. Type custom config through templates</h2>
+<p>Prop types are generic over the site config. A template declared with
+<code>TemplateConfig&lt;ExampleSiteConfig&gt;</code> sees <code>site.searchIndexUrl</code> and
+<code>site.repositoryUrl</code> without casts:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">PageProps</span>, <span class="hljs-title class_">TemplateConfig</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">ExampleSiteConfig</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../site.config&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Page</span>(<span class="hljs-params">{ site, children }: <span class="hljs-title class_">PageProps</span>&lt;<span class="hljs-title class_">ExampleSiteConfig</span>&gt;</span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">{site.repositoryUrl}</span>&gt;</span>Source<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+        {children}
+      <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></span>
+  );
+}
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">Template</span>: <span class="hljs-title class_">TemplateConfig</span>&lt;<span class="hljs-title class_">ExampleSiteConfig</span>&gt; = { ... };
+</code></pre></figure>
+<p><code>PostPageProps&lt;TSite&gt;</code>, <code>PostListProps&lt;TSite&gt;</code>, <code>TaxonomyIndexProps&lt;TSite&gt;</code>,
+and <code>NotFoundPageProps&lt;TSite&gt;</code> follow the same pattern. Plugin hook contexts
+are generic as well, so a reusable plugin can declare the site fields it
+needs. See <a href="/templates.html">Templates</a> for the full prop contracts.</p>
+<h3 id="named-templates">Named templates</h3>
+<p><code>TemplateConfig</code> accepts an optional <code>PageTemplate</code> that falls back to
+<code>PostTemplate</code>. Named templates live in <code>entryTemplates</code> and are selected with
+<code>template: &lt;name&gt;</code> frontmatter:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Template</span>: <span class="hljs-title class_">TemplateConfig</span>&lt;<span class="hljs-title class_">ExampleSiteConfig</span>&gt; = {
+  <span class="hljs-title class_">PostTemplate</span>: <span class="hljs-title class_">PostPage</span>,
+  <span class="hljs-title class_">PageTemplate</span>: <span class="hljs-title class_">StaticPage</span>,
+  <span class="hljs-title class_">PostListTemplate</span>: <span class="hljs-title class_">PostList</span>,
+  <span class="hljs-title class_">TaxonomyTemplate</span>: <span class="hljs-title class_">TaxonomyIndex</span>,
+  <span class="hljs-title class_">NotFoundTemplate</span>: <span class="hljs-title class_">NotFoundPage</span>,
+  <span class="hljs-attr">entryTemplates</span>: {
+    <span class="hljs-attr">landing</span>: <span class="hljs-title class_">LandingPage</span>,
+  },
+};
+</code></pre></figure>
+<p>Template selection has three layers, from least to most dynamic:</p>
+<ol>
+<li><strong>Default by kind</strong> — posts use <code>PostTemplate</code>; pages use <code>PageTemplate</code>
+when present and otherwise fall back to <code>PostTemplate</code>.</li>
+<li><strong>Frontmatter selection</strong> — a file with <code>template: landing</code> uses the
+component registered under <code>entryTemplates.landing</code>. A missing named
+template throws a descriptive error.</li>
+<li><strong>Plugin selection</strong> — the <code>resolveTemplate</code> hook receives the currently
+selected component and the entry context (<code>post</code>, <code>isPage</code>, <code>templateName</code>,
+<code>collection</code>, <code>defaultTemplate</code>) and may return a replacement component.
+Hooks chain in plugin order; returning <code>undefined</code> keeps the current one.</li>
+</ol>
+<p>This keeps a landing page or gallery layout out of the shared post template:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">const</span> plugin = <span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:landing&#x27;</span>,
+  <span class="hljs-title function_">resolveTemplate</span>(<span class="hljs-params">template, ctx</span>) {
+    <span class="hljs-keyword">if</span> (ctx.<span class="hljs-property">post</span>.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">landing</span> === <span class="hljs-literal">true</span>) {
+      <span class="hljs-keyword">return</span> <span class="hljs-title class_">LandingTemplate</span>;
+    }
+    <span class="hljs-keyword">return</span> template;
+  },
+});
+</code></pre></figure>
+<h2 id="3-turn-kinu-off-and-choose-your-css-source">3. Turn Kinu off and choose your CSS source</h2>
+<p>Kinu is enabled by default, and <code>kinuStylesheetPath</code> is required while it is
+enabled. Set <code>useKinu: false</code> to omit Kinu from the generated stylesheet and
+use only your own CSS. <code>stylesheetPath</code> is also optional now:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    ...siteConfig,
+    <span class="hljs-attr">useKinu</span>: <span class="hljs-literal">false</span>, <span class="hljs-comment">// kinuStylesheetPath is no longer required</span>
+    <span class="hljs-attr">stylesheetPath</span>: <span class="hljs-literal">undefined</span>, <span class="hljs-comment">// no local stylesheet to read</span>
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>When Kinu is on, the stylesheet contains Kinu's CSS followed by
+<code>stylesheetPath</code>, so your rules win on ties. When it is off, the stylesheet
+contains <code>stylesheetPath</code> alone. The <code>styles</code> plugin hook can still append,
+generate, or rewrite the concatenated CSS; it runs even when both sources are
+absent. If the hook returns an empty string and there is no source CSS, no
+stylesheet is written. Use <code>filenames.styles</code> when you need a content hash in
+the output filename.</p>
+<h2 id="4-choose-content-formats-and-renderers">4. Choose content formats and renderers</h2>
+<p>Content files are discovered with <code>contentExtensions</code>, which defaults to
+<code>['.md', '.mdx']</code>:</p>
+<table>
+<thead>
+<tr><th>Extension</th><th>Default body renderer</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.mdx</code></td><td><code>@mdx-js/mdx</code> compiled with Preact's JSX runtime</td></tr>
+<tr><td>everything else</td><td><code>Bun.markdown.html</code></td></tr>
+</tbody>
+</table>
+<p>Add another Markdown-compatible extension if one of your tools uses it:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  { ...siteConfig, <span class="hljs-attr">contentExtensions</span>: [<span class="hljs-string">&#x27;.md&#x27;</span>, <span class="hljs-string">&#x27;.mdx&#x27;</span>, <span class="hljs-string">&#x27;.markdown&#x27;</span>] },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>Both engines are replaceable. Use <code>markdown.render</code> for a custom Markdown
+renderer, and <code>mdx.remarkPlugins</code>/<code>mdx.rehypePlugins</code> to use the MDX AST
+ecosystem. A full MDX replacement is available as <code>mdx.render</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    ...siteConfig,
+    <span class="hljs-attr">markdown</span>: {
+      <span class="hljs-attr">render</span>: <span class="hljs-function">(<span class="hljs-params">source</span>) =&gt;</span> <span class="hljs-title function_">customMarkdownParser</span>(source),
+    },
+    <span class="hljs-attr">mdx</span>: {
+      <span class="hljs-attr">remarkPlugins</span>: [remarkMath],
+      <span class="hljs-attr">rehypePlugins</span>: [rehypeKatex],
+    },
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>This is how to add math, footnotes, or syntax highlighting without
+post-processing HTML strings. Plugins can also intercept per file with
+<code>renderMarkdown</code> and <code>renderMdx</code> hooks. See
+<a href="/content.html">Content &amp; Frontmatter</a> and <a href="/plugins.html">Plugins</a>.</p>
+<p>MDX supports JSX, imports, and expressions. See <a href="/mdx.html">MDX &amp; Components</a>
+for a working example. The example site's <code>mdx.mdx</code> page imports a Preact
+component and is rendered to static HTML during the build.</p>
+<h2 id="5-make-frontmatter-yours">5. Make frontmatter yours</h2>
+<h3 id="custom-frontmatter">Custom frontmatter</h3>
+<p>Extra frontmatter keys are kept. They are available in <code>post.frontmatter</code> and
+copied onto the post as top-level properties, so a template can read
+<code>post.toc</code> or a plugin can check <code>post.frontmatter.search === false</code>:</p>
+<figure class="code-block" data-language="md"><figcaption class="code-block-label">MD</figcaption><pre><code class="language-md">---
+title: My Page
+toc: true
+search: false
+<span class="hljs-section">series: extensibility
+---</span>
+</code></pre></figure>
+<p>Core fields keep their parsed meaning; unknown keys are passed through. In
+the example site the TOC plugin reads <code>toc</code>, and the search plugin checks
+<code>search</code>. See <a href="/content.html">Content &amp; Frontmatter</a> for the core field list.</p>
+<p>Core and control keys are reserved and are not copied as extra post
+properties: <code>title</code>, <code>date</code>, <code>slug</code>, <code>body</code>, <code>description</code>, <code>image</code>,
+<code>authorAvatar</code>, <code>category</code>, <code>categories</code>, <code>tags</code>, <code>draft</code>, <code>type</code>, <code>isPage</code>,
+<code>collection</code>, <code>template</code>, <code>menu</code>, <code>weight</code>, <code>island</code>, <code>readingTime</code>, <code>menuName</code>,
+<code>menuWeight</code>, and <code>frontmatter</code>. Use <code>post.frontmatter</code> if you need the raw
+values of those keys.</p>
+<h3 id="custom-frontmatter-parser">Custom frontmatter parser</h3>
+<p>The parser is configurable and hookable:</p>
+<ul>
+<li><code>site.frontmatter.delimiters</code> accepts a string (<code>&quot;+++&quot;</code>) or
+<code>{ open, close }</code>. The default is <code>---</code>.</li>
+<li><code>site.frontmatter.format</code> is <code>&quot;auto&quot;</code> (default), <code>&quot;yaml&quot;</code>, or <code>&quot;toml&quot;</code>.</li>
+<li><code>site.frontmatter.parse</code> can replace splitting/parsing with a custom
+<code>(source, context) =&gt; { frontmatter, body } | undefined</code> function.</li>
+<li><code>site.frontmatter.detect</code> is an optional delimiter check. Returning <code>false</code>
+treats the entire source as the body.</li>
+<li>The <code>parseFrontmatter</code> plugin hook runs before the configured parser and
+receives the raw source plus the content context. The first non-<code>undefined</code>
+result wins.</li>
+</ul>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    ...siteConfig,
+    <span class="hljs-attr">frontmatter</span>: {
+      <span class="hljs-attr">delimiters</span>: <span class="hljs-string">&#x27;+++&#x27;</span>,
+      <span class="hljs-title function_">parse</span>(<span class="hljs-params">source, ctx</span>) {
+        <span class="hljs-comment">// return { frontmatter, body } or undefined</span>
+      },
+    },
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>The built-in parser tries YAML first and falls back to TOML when the block is
+not a YAML mapping, so YAML query-string values like <code>?ref=twitter</code> no longer
+trigger TOML mode.</p>
+<p>The package also exports <code>parseFrontmatter(source, options)</code>,
+<code>parseFrontmatterBlock(block, format)</code>, and <code>splitFrontmatter(source, delimiters)</code>
+for custom parsers that want to reuse the built-in behavior. See
+<a href="/plugins.html#custom-frontmatter-parser">Plugins</a>.</p>
+<h2 id="6-add-collections-taxonomy-and-sorting">6. Add collections, taxonomy, and sorting</h2>
+<p>A content collection gives a section of content its own listing, sorting, and
+previous/next chain while keeping it out of the main posts listing:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    ...siteConfig,
+    <span class="hljs-attr">collections</span>: {
+      <span class="hljs-attr">docs</span>: {
+        <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Documentation&#x27;</span>,
+        <span class="hljs-attr">listing</span>: { <span class="hljs-attr">basePath</span>: <span class="hljs-string">&#x27;docs&#x27;</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Docs&#x27;</span> },
+        <span class="hljs-attr">sort</span>: { <span class="hljs-attr">key</span>: <span class="hljs-string">&#x27;weight&#x27;</span>, <span class="hljs-attr">order</span>: <span class="hljs-string">&#x27;asc&#x27;</span> },
+      },
+    },
+    <span class="hljs-attr">taxonomies</span>: {
+      <span class="hljs-attr">categories</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-attr">tags</span>: { <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Topics&#x27;</span> },
+      <span class="hljs-attr">authors</span>: { <span class="hljs-attr">key</span>: <span class="hljs-string">&#x27;author&#x27;</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Authors&#x27;</span> },
+    },
+    <span class="hljs-attr">sort</span>: {
+      <span class="hljs-attr">posts</span>: { <span class="hljs-attr">key</span>: <span class="hljs-string">&#x27;weight&#x27;</span>, <span class="hljs-attr">order</span>: <span class="hljs-string">&#x27;asc&#x27;</span> },
+      <span class="hljs-attr">pages</span>: <span class="hljs-string">&#x27;title&#x27;</span>,
+    },
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+
+<span class="hljs-comment">// content/install.md</span>
+<span class="hljs-comment">// ---</span>
+<span class="hljs-comment">// collection: docs</span>
+<span class="hljs-comment">// weight: 1</span>
+<span class="hljs-comment">// ---</span>
+</code></pre></figure>
+<p><code>postsIndex</code> can similarly move the main listing to <code>/blog</code> or disable it, and
+<code>taxonomies: []</code> disables taxonomy generation entirely. Plugins can register
+new taxonomies and collections with hooks, reorder entries with <code>sort</code>, and
+choose templates with <code>resolveTemplate</code>. See
+<a href="/content-organization.html">Collections, Sorting &amp; Taxonomies</a> and
+<a href="/plugins.html">Plugins</a>.</p>
+<h2 id="7-move-rendering-logic-into-plugins">7. Move rendering logic into plugins</h2>
+<p>When configuration, content, and templates are not enough, pass build-time
+plugins as the third argument. A plugin is a plain object with a name and any
+combination of pipeline hooks:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { hummingbunBuild } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  { ...siteConfig, ...userConfig },
+  <span class="hljs-title class_">Template</span>,
+  [
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;my-site:banner&#x27;</span>,
+      <span class="hljs-title function_">transformHtml</span>(<span class="hljs-params">html</span>) {
+        <span class="hljs-keyword">return</span> html.<span class="hljs-title function_">replace</span>(<span class="hljs-string">&#x27;&lt;/body&gt;&#x27;</span>, <span class="hljs-string">&#x27;&lt;div class=&quot;banner&quot;&gt;&lt;/div&gt;&lt;/body&gt;&#x27;</span>);
+      },
+    },
+  ],
+);
+</code></pre></figure>
+<p>Multiple plugins run in order, can be asynchronous, and can transform content,
+HTML, CSS, sitemaps, robots, static files, bundled island JavaScript, and more.
+Plugins can also supply frontmatter parsers, renderers, templates, sorting,
+taxonomies, collections, and writes outside the web root. The
+<a href="/plugins.html">Plugins</a> page explains the data shape, every hook, and the
+example site's search, code-block, TOC, and math plugins.</p>
+<h2 id="how-the-example-site-is-wired">How the example site is wired</h2>
+<figure class="code-block" data-language="text"><figcaption class="code-block-label">TEXT</figcaption><pre><code class="language-text">example/
+├── hummingbun.tsx          # spread config + call the build
+├── site.config.ts          # base SiteConfig and ExampleSiteConfig type
+├── user.config.ts          # project-specific values
+├── plugins/
+│   ├── index.ts            # ordered plugin array
+│   ├── syntax-highlight.ts # transformBody (highlight.js)
+│   ├── code-blocks.ts      # transformBody
+│   ├── math.ts             # transformMarkdown + transformBody + styles + buildEnd
+│   ├── search-index.ts     # transformPost + buildEnd (draft-aware, entryUrl)
+│   └── toc.ts              # transformPost + custom frontmatter
+├── components/
+│   ├── Callout.tsx         # static MDX component
+│   ├── Counter.tsx         # island component
+│   ├── Island.tsx          # data-island wrapper for MDX
+│   └── Search.tsx          # island component
+└── content/                # .md and .mdx files
+</code></pre></figure>
+<p>The rest of these docs describe each layer in detail. The example site is a
+working reference for all of it.</p>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

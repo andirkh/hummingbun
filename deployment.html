@@ -1,0 +1,78 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Deployment · Hummingbun</title><meta name="description" content="Build locally and publish the generated site with GitHub Actions."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Deployment · Hummingbun"/><meta property="og:description" content="Build locally and publish the generated site with GitHub Actions."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/deployment.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Deployment · Hummingbun"/><meta name="twitter:description" content="Build locally and publish the generated site with GitHub Actions."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/deployment.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link is-active" aria-current="page">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Deployment</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#build-locally">Build locally</a></li><li class="post-toc-item post-toc-depth-3"><a href="#working-on-this-repository">Working on this repository</a></li><li class="post-toc-item post-toc-depth-2"><a href="#watch-mode">Watch mode</a></li><li class="post-toc-item post-toc-depth-2"><a href="#preview-drafts-and-staging-builds">Preview drafts and staging builds</a></li><li class="post-toc-item post-toc-depth-2"><a href="#github-pages-workflow">GitHub Pages workflow</a></li><li class="post-toc-item post-toc-depth-2"><a href="#custom-domain">Custom domain</a></li><li class="post-toc-item post-toc-depth-2"><a href="#scaffolded-sites">Scaffolded sites</a></li><li class="post-toc-item post-toc-depth-2"><a href="#deploying-elsewhere">Deploying elsewhere</a></li></ul></nav><div class="post-content" k="prose"><p>Hummingbun produces plain HTML, CSS, JavaScript, and XML. Any static host can
+serve the contents of the distribution directory.</p>
+<h2 id="build-locally">Build locally</h2>
+<p>In a scaffolded site, build from the site directory:</p>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">bun install
+bun run build
+</code></pre></figure>
+<p>Preview the output with any static file server, for example:</p>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">python3 <span class="hljs-attr">-m</span> http.server 4173 <span class="hljs-attr">--directory</span> dist
+</code></pre></figure>
+<p>Then open <code>http://localhost:4173</code>.</p>
+<h3 id="working-on-this-repository">Working on this repository</h3>
+<p>The root scripts delegate to the <code>example/</code> workspace:</p>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">bun install        <span class="hljs-comment"># install library + example workspace</span>
+bun run build      <span class="hljs-comment"># build example/dist</span>
+bun run dev        <span class="hljs-comment"># rebuild example on changes</span>
+bun run typecheck  <span class="hljs-comment"># type-check library and example</span>
+</code></pre></figure>
+<p>Serve the example with:</p>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">python3 <span class="hljs-attr">-m</span> http.server 4173 <span class="hljs-attr">--directory</span> example/dist
+</code></pre></figure>
+<h2 id="watch-mode">Watch mode</h2>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">bun run dev
+</code></pre></figure>
+<p>The <code>dev</code> script runs the build with <code>--watch</code>; it rebuilds the whole site when
+files change. It is a build watcher, not a development server, so serve the
+output directory separately while working.</p>
+<h2 id="preview-drafts-and-staging-builds">Preview drafts and staging builds</h2>
+<p>Draft entries are excluded by default. For a local preview, set
+<code>includeDrafts: true</code> instead of editing frontmatter. Environment-specific
+toggles can be driven from <code>process.env</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    ...siteConfig,
+    <span class="hljs-attr">includeDrafts</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span>,
+    <span class="hljs-attr">generateSitemap</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span> ? <span class="hljs-literal">false</span> : <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">generateRobotsTxt</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span> ? <span class="hljs-literal">false</span> : <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">quiet</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">CI</span> === <span class="hljs-string">&#x27;1&#x27;</span>,
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>The same toggles work for private or staging builds where crawlable SEO files,
+the 404 page, or static copying should be skipped. See
+<a href="/configuration.html#feature-toggles">Configuration</a>.</p>
+<h2 id="github-pages-workflow">GitHub Pages workflow</h2>
+<p>The repository's <code>.github/workflows/main.yml</code> runs on pushes to <code>main</code>:</p>
+<ol>
+<li>Check out the repository and install Bun.</li>
+<li>Run <code>bun install</code>.</li>
+<li>Run <code>bun run typecheck</code>.</li>
+<li>Run <code>bun run build</code> (the root script delegates to the <code>example/</code> workspace).</li>
+<li>Move <code>example/dist/*</code> to the root of an orphan <code>gh-pages</code> branch, add
+<code>.nojekyll</code> and <code>CNAME</code>, commit, and force-push that branch.</li>
+</ol>
+<p>The workflow must remove <code>node_modules</code> and <code>example/node_modules</code> before
+creating the orphan branch, because <code>.gitignore</code> is removed when the old tree
+is cleared.</p>
+<h2 id="custom-domain">Custom domain</h2>
+<p>The deployment step writes a fixed CNAME:</p>
+<figure class="code-block" data-language="yaml"><figcaption class="code-block-label">YAML</figcaption><pre><code class="language-yaml"><span class="hljs-string">echo</span> <span class="hljs-string">&quot;hummingbun.pouffer.com&quot;</span> <span class="hljs-string">&gt;</span> <span class="hljs-string">CNAME</span>
+</code></pre></figure>
+<p>Change that line to your domain, and update <code>siteUrl</code> in <code>hummingbun.tsx</code> so
+canonical URLs, the sitemap, and Open Graph tags match. In this repository the
+example keeps its <code>siteUrl</code> in <code>example/site.config.ts</code>. Keep the
+custom-domain setting in GitHub Pages pointed at the same host.</p>
+<h2 id="scaffolded-sites">Scaffolded sites</h2>
+<p><code>bun create hummingbun</code> includes its own <code>.github/workflows/main.yml</code>. It
+follows the same build-then-force-push-<code>gh-pages</code> pattern. Review its CNAME
+line and <code>siteUrl</code> before the first deploy. If you use the repository's
+workflow as a reference, note that the scaffold builds in the project root
+rather than in <code>example/</code>.</p>
+<h2 id="deploying-elsewhere">Deploying elsewhere</h2>
+<p>Upload the contents of <code>dist/</code> to Netlify, Cloudflare Pages, S3, or any other
+static host. No runtime is required; the island scripts are ordinary ES
+modules.</p>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>How to Integrate Hummingbun · Hummingbun</title><meta name="description" content="Getting started with your own Hummingbun site"/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="How to Integrate Hummingbun · Hummingbun"/><meta property="og:description" content="Getting started with your own Hummingbun site"/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="article"/><meta property="og:url" content="https://hummingbun.pouffer.com/how-to-integrate.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="How to Integrate Hummingbun · Hummingbun"/><meta name="twitter:description" content="Getting started with your own Hummingbun site"/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/how-to-integrate.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Integrate Hummingbun","description":"Getting started with your own Hummingbun site","image":"https://hummingbun.pouffer.com/favicon.png","datePublished":"2025-01-02","author":{"@type":"Person","name":"Hummingbun"}}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><div class="post-tags"><span variant="secondary" k="badge">#guide</span><span variant="secondary" k="badge">#integration</span></div><h1 class="post-title">How to Integrate Hummingbun</h1><div class="post-meta"><time datetime="2025-01-02">2025-01-02</time><span class="post-separator">·</span><span>2 min read</span></div></header><div class="post-content" k="prose"><p>Setting up your Hummingbun site is as gentle as the flutter of wings.</p>
+<h2>Quick Start</h2>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">bun create hummingbun my-site
+<span class="hljs-built_in">cd</span> my-site
+bun install
+</code></pre></figure>
+<h2>Create Your Build Script</h2>
+<p>In your <code>hummingbun.tsx</code>, compose the site from a base config and your own
+values, then pass templates and optional plugins:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { hummingbunBuild } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;hummingbun&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Template</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./template&quot;</span>;
+<span class="hljs-keyword">import</span> { plugins } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./plugins&quot;</span>;
+<span class="hljs-keyword">import</span> { siteConfig } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./site.config&quot;</span>;
+<span class="hljs-keyword">import</span> { userConfig } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./user.config&quot;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>({ ...siteConfig, ...userConfig }, <span class="hljs-title class_">Template</span>, plugins);
+</code></pre></figure>
+<p><code>SiteConfig</code> accepts extra fields, so <code>searchIndexUrl</code>, <code>repositoryUrl</code>, or any
+other project-specific value can flow through to templates and plugins. Keep
+the shared fields in one file and your own overrides in another; the object
+spread is the whole merge.</p>
+<h2>Write Your Content</h2>
+<p>Create Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) files in the <code>content/</code> directory. Each
+becomes a post or page. Frontmatter is optional, and custom frontmatter fields
+are preserved for templates and plugins.</p>
+<h2>Add Build-Time Power</h2>
+<p>Plugins are the build-time extension point. They are plain objects with hooks
+that can transform content, render HTML, generate JSON, append CSS, or write
+extra files. Pass as many as you need as the third argument to
+<code>hummingbunBuild</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(site, <span class="hljs-title class_">Template</span>, [
+  {
+    <span class="hljs-attr">name</span>: <span class="hljs-string">&quot;my-site:search-index&quot;</span>,
+    <span class="hljs-title function_">transformPost</span>(<span class="hljs-params">post, ctx</span>) {
+      <span class="hljs-comment">// collect content while it loads</span>
+    },
+    <span class="hljs-keyword">async</span> <span class="hljs-title function_">buildEnd</span>(<span class="hljs-params">ctx</span>) {
+      <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">emitFile</span>(<span class="hljs-string">&quot;search-index.json&quot;</span>, <span class="hljs-string">&quot;[]&quot;</span>);
+    },
+  },
+]);
+</code></pre></figure>
+<h2>Deploy</h2>
+<p>Push to GitHub. Let the workflow handle the rest. Your site blooms on the web.</p>
+</div></article><nav class="post-siblings" aria-label="More posts"><a href="/lorem-ipsum-dreams.html" class="nav-link"><span class="nav-link-label">Older</span>← Lorem Ipsum Dreams</a><a href="/what-is-hummingbun.html" class="nav-link nav-link-next"><span class="nav-link-label">Newer</span>What is Hummingbun? →</a></nav><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

@@ -1,0 +1,164 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Generated Output &amp; SEO · Hummingbun</title><meta name="description" content="Advanced reference for what Hummingbun writes to the distribution directory."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Generated Output &amp; SEO · Hummingbun"/><meta property="og:description" content="Advanced reference for what Hummingbun writes to the distribution directory."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/site-output.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Generated Output &amp; SEO · Hummingbun"/><meta name="twitter:description" content="Advanced reference for what Hummingbun writes to the distribution directory."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/site-output.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link is-active" aria-current="page">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Generated Output &amp; SEO</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#html-files">HTML files</a></li><li class="post-toc-item post-toc-depth-2"><a href="#pagination">Pagination</a></li><li class="post-toc-item post-toc-depth-2"><a href="#sitemap">Sitemap</a></li><li class="post-toc-item post-toc-depth-2"><a href="#robots">Robots</a></li><li class="post-toc-item post-toc-depth-2"><a href="#styles-and-static-files">Styles and static files</a></li><li class="post-toc-item post-toc-depth-2"><a href="#files-emitted-by-plugins">Files emitted by plugins</a></li><li class="post-toc-item post-toc-depth-2"><a href="#build-logging">Build logging</a></li><li class="post-toc-item post-toc-depth-2"><a href="#what-is-not-built-in">What is not built in</a></li></ul></nav><div class="post-content" k="prose"><p>This is a reference for the generated site. You can build and publish without
+reading it; come back when you need to change output paths, SEO files, or
+plugin-emitted artifacts.</p>
+<p>After a successful build, the distribution directory contains the complete
+static site. For the example site it looks roughly like this:</p>
+<figure class="code-block" data-language="text"><figcaption class="code-block-label">TEXT</figcaption><pre><code class="language-text">dist/
+├── index.html
+├── page/2.html
+├── what-is-hummingbun.html
+├── getting-started.html
+├── mdx.html
+├── extending.html
+├── plugins.html
+├── islands-in-content.html
+├── hummingbun-2-1-0.html
+├── 404.html
+├── categories/
+│   ├── index.html
+│   ├── guides/index.html
+│   └── notes/index.html
+├── tags/
+│   ├── index.html
+│   └── guide/index.html
+├── sitemap.xml
+├── robots.txt
+├── styles.css
+├── main.css
+├── search-index.json
+├── favicon.png
+├── fonts/
+│   ├── ubuntu-400.woff2
+│   ├── ubuntu-500.woff2
+│   ├── ubuntu-700.woff2
+│   ├── ubuntu-mono-400.woff2
+│   ├── ubuntu-mono-700.woff2
+│   ├── Ubuntu-Font-Licence.txt
+│   └── KaTeX_*.woff2
+└── islands.js
+</code></pre></figure>
+<h2 id="html-files">HTML files</h2>
+<ul>
+<li><code>index.html</code> — page 1 of the main post listing. Disable it with
+<code>postsIndex: false</code> or move it with <code>postsIndex: { basePath: 'blog' }</code>.</li>
+<li><code>page/&lt;n&gt;.html</code> — later pages of a listing. Later pages live under the
+listing's base path, e.g. <code>blog/page/2.html</code> or <code>docs/page/2.html</code>.</li>
+<li><code>&lt;slug&gt;.html</code> — one file per post, page, and collection entry with the
+default <code>urlStyle: &quot;flat&quot;</code>. With <code>urlStyle: &quot;directory&quot;</code> these become
+<code>&lt;slug&gt;/index.html</code> and their URLs become <code>/&lt;slug&gt;/</code>.</li>
+<li><code>404.html</code> — rendered with <code>NotFoundTemplate</code>. Omit <code>NotFoundTemplate</code> or
+set <code>generate404: false</code> to skip it; <code>filenames.notFound</code> changes the path.</li>
+<li><code>&lt;taxonomy&gt;/index.html</code> — one index per enabled taxonomy, e.g.
+<code>categories/index.html</code>, <code>tags/index.html</code>, or <code>authors/index.html</code>.</li>
+<li><code>&lt;taxonomy&gt;/&lt;name&gt;/index.html</code> — paginated listings for each taxonomy
+value. Taxonomy pages always use directory-style output.</li>
+<li><code>&lt;collection&gt;/index.html</code> — default listing for a collection when its
+<code>listing</code> is enabled.</li>
+</ul>
+<p>Listings use <code>PostListTemplate</code>; posts, pages, and collection entries use
+<code>PostTemplate</code>/<code>PageTemplate</code> or a per-entry template; the 404 page uses
+<code>NotFoundTemplate</code>.</p>
+<h2 id="pagination">Pagination</h2>
+<p><code>pageSize</code> controls the main listing and taxonomy listings. A collection or
+<code>postsIndex</code> can override it with <code>pageSize</code>. Page 1 is written as
+<code>index.html</code>; later pages use <code>page/&lt;n&gt;.html</code> under the same directory. Set
+<code>postsIndex: false</code> to emit no main listing at all.</p>
+<h2 id="sitemap">Sitemap</h2>
+<p>When <code>generateSitemap</code> is not <code>false</code>, the build writes the sitemap to
+<code>filenames.sitemap</code> (default <code>sitemap.xml</code>). It includes:</p>
+<ul>
+<li>The main listing (at its configured <code>basePath</code>) when enabled, with
+<code>priority</code> 1.0.</li>
+<li>Every post and collection entry (<code>priority</code> 0.8).</li>
+<li>Every standalone page (<code>priority</code> 0.6).</li>
+<li>Every enabled collection's listing (<code>priority</code> 0.6).</li>
+<li>The index page and value listings of every enabled taxonomy (<code>priority</code>
+0.5).</li>
+</ul>
+<p>It does not include <code>404.html</code> or additional pagination URLs (<code>page/2.html</code>,
+etc.). Disabled taxonomies and collections with <code>sitemap: false</code> are omitted,
+and custom taxonomy names are included automatically. Entry URLs follow
+<code>urlStyle</code>; listing and taxonomy URLs use trailing slashes.</p>
+<p>A plugin's <code>sitemap</code> hook can add, remove, or rewrite structured entries before
+XML serialization. If <code>generateSitemap</code> is <code>false</code>, the hook does not run.</p>
+<h2 id="robots">Robots</h2>
+<p>When <code>generateRobotsTxt</code> is not <code>false</code>, <code>robots.txt</code> disallows a list of AI
+crawlers (GPTBot, ClaudeBot, CCBot, PerplexityBot, and others), allows the rest
+of the site, and points to <code>&lt;siteUrl&gt;/&lt;filenames.sitemap&gt;</code>. Set
+<code>generateSitemap: false</code> and no <code>Sitemap:</code> line is emitted. <code>filenames.robotsTxt</code>
+changes the output path.</p>
+<p>The block list lives in <code>src/buildRobotsTxt.tsx</code> in the library. A plugin can
+rewrite the final text with the <code>robotsTxt</code> hook, or a custom pipeline can
+call the exported <code>buildRobotsTxt</code> helper with its own <code>transform</code> callback.
+If <code>generateRobotsTxt</code> is <code>false</code>, the hook does not run.</p>
+<h2 id="styles-and-static-files">Styles and static files</h2>
+<ul>
+<li>Stylesheet — <code>kinuStylesheetPath</code> followed by <code>stylesheetPath</code> when
+<code>useKinu</code> is <code>true</code> (the default), or <code>stylesheetPath</code> alone when it is
+<code>false</code>. Either input is optional. The <code>styles</code> plugin hook runs on the
+concatenated text before writing; when the result is non-empty it is written
+to <code>filenames.styles</code> (default <code>styles.css</code>). If there is no CSS and no hook
+produces CSS, no stylesheet is written.</li>
+<li>Static files — every file in <code>staticDir</code> is copied to the same relative path
+under <code>distributionDir</code>. Set <code>copyStatic: false</code> or omit <code>staticDir</code> to skip
+the scan and copy pass. <code>transformStaticFile</code> hooks can transform, rename, or
+skip an individual file, but they are not called at all when the pass is
+skipped.</li>
+<li>Island artifacts — bundled to the filename derived from the entrypoint
+basename, e.g. <code>islands.tsx</code> → <code>islands.js</code>. Set <code>site.islandBuild</code> to
+override Bun options such as <code>minify</code>, <code>sourcemap</code>, or <code>splitting</code>. Each
+emitted artifact passes through <code>transformBundledIsland</code> before it is
+written.</li>
+</ul>
+<p>The example <code>Page.tsx</code> links the stylesheet using
+<code>asset(outputFileName(site, 'styles'))</code>, so custom filenames keep working.</p>
+<h2 id="files-emitted-by-plugins">Files emitted by plugins</h2>
+<p>Plugins can write extra artifacts with <code>ctx.emitFile(path, content)</code>. The
+example site uses this for:</p>
+<ul>
+<li><code>search-index.json</code> — generated by the search plugin for the sidebar search
+island.</li>
+<li><code>fonts/KaTeX_*.woff2</code> — emitted by the math plugin alongside the KaTeX CSS
+it appends to the stylesheet.</li>
+</ul>
+<p>The paths passed to <code>emitFile</code> are relative to <code>distributionDir</code>. The build
+rejects paths that would escape the output directory.</p>
+<p>For reports, caches, or deployment manifests outside the web root, configure
+<code>extraOutputDirs</code> and use <code>ctx.emitFileTo(directory, path, content)</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  { ...siteConfig, <span class="hljs-attr">extraOutputDirs</span>: [<span class="hljs-string">&#x27;reports&#x27;</span>] },
+  <span class="hljs-title class_">Template</span>,
+  [
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:manifest&#x27;</span>,
+      <span class="hljs-keyword">async</span> <span class="hljs-title function_">buildEnd</span>(<span class="hljs-params">ctx</span>) {
+        <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">emitFileTo</span>(
+          <span class="hljs-string">&#x27;reports&#x27;</span>,
+          <span class="hljs-string">&#x27;manifest.json&#x27;</span>,
+          <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({ <span class="hljs-attr">posts</span>: ctx.<span class="hljs-property">posts</span>.<span class="hljs-property">length</span> }, <span class="hljs-literal">null</span>, <span class="hljs-number">2</span>),
+        );
+      },
+    },
+  ],
+);
+</code></pre></figure>
+<p>Only <code>distributionDir</code> and the directories listed in <code>extraOutputDirs</code> are
+approved; traversal and unapproved paths are rejected.</p>
+<h2 id="build-logging">Build logging</h2>
+<p>The build prints <code>Build completed in &lt;seconds&gt;s</code> to stdout by default. Use
+<code>quiet: true</code> to suppress it, or provide <code>logger: { log(message) }</code> (or a
+function) to route the message elsewhere. Hooks still run when quiet is
+enabled.</p>
+<h2 id="what-is-not-built-in">What is not built in</h2>
+<ul>
+<li><strong>RSS/Atom feeds</strong>: <code>rssUrl</code> is a reserved config field, but no feed writer
+exists. A plugin's <code>buildEnd</code> hook can emit a feed with <code>ctx.emitFile</code>, or
+add a custom build script.</li>
+<li><strong>Automatic output cleaning</strong>: the build overwrites files but does not delete
+stale ones. Remove <code>dist/</code> when you delete or rename content.</li>
+<li><strong>Taxonomy entries for pages or collections</strong>: only posts contribute to
+category/tag/custom taxonomy listings.</li>
+<li><strong>Automatic collection definitions</strong>: a referenced collection must be
+defined or registered by a plugin, otherwise the build throws.</li>
+</ul>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

@@ -1,0 +1,165 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Configuration · Hummingbun</title><meta name="description" content="The core fields accepted by hummingbunBuild."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Configuration · Hummingbun"/><meta property="og:description" content="The core fields accepted by hummingbunBuild."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/configuration.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Configuration · Hummingbun"/><meta name="twitter:description" content="The core fields accepted by hummingbunBuild."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/configuration.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link is-active" aria-current="page">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Configuration</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#core-fields">Core fields</a></li><li class="post-toc-item post-toc-depth-2"><a href="#feature-toggles">Feature toggles</a></li><li class="post-toc-item post-toc-depth-2"><a href="#content-options">Content options</a></li><li class="post-toc-item post-toc-depth-2"><a href="#styles-with-kinu">Styles with Kinu</a></li><li class="post-toc-item post-toc-depth-2"><a href="#urls-and-generated-filenames">URLs and generated filenames</a></li><li class="post-toc-item post-toc-depth-2"><a href="#how-menu-entries-are-collected">How menu entries are collected</a></li><li class="post-toc-item post-toc-depth-2"><a href="#going-further">Going further</a></li></ul></nav><div class="post-content" k="prose"><p><code>hummingbunBuild(site, templates, plugins?)</code> takes a <code>SiteConfig</code> object, a
+<code>TemplateConfig</code> object, and an optional array of plugins. Paths are resolved
+relative to the current working directory, so run the build from the site root.</p>
+<p>A basic site needs the core fields below, plus <code>kinuStylesheetPath</code> unless it
+sets <code>useKinu: false</code>. Everything else is optional and is covered in the
+<a href="/introduction-to-advanced.html">Advanced section</a> when you need it.</p>
+<p><code>SiteConfig</code> is extensible. Extra keys are valid and are passed to templates
+and plugins; use the generic form, <code>SiteConfig&lt;{ ... }&gt;</code>, when you want those
+keys typed. See <a href="/extending.html">Extending Hummingbun</a> for that pattern.</p>
+<h2 id="core-fields">Core fields</h2>
+<p>Every core field is required unless marked optional. Additional fields are
+allowed.</p>
+<table>
+<thead>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>title</code></td><td><code>string</code></td><td>Site name, used in titles and headers.</td></tr>
+<tr><td><code>subtitle</code></td><td><code>string</code></td><td>Short tagline passed to templates.</td></tr>
+<tr><td><code>description</code></td><td><code>string</code></td><td>Default meta description.</td></tr>
+<tr><td><code>copyright</code></td><td><code>string</code></td><td>Footer text.</td></tr>
+<tr><td><code>orgName</code></td><td><code>string</code></td><td>Carried for templates; not rendered by core.</td></tr>
+<tr><td><code>authorAvatar</code></td><td><code>string</code></td><td>Fallback for a post's <code>authorAvatar</code> frontmatter.</td></tr>
+<tr><td><code>authorName</code></td><td><code>string</code></td><td>Used by the example template's SEO metadata.</td></tr>
+<tr><td><code>authorUrl</code></td><td><code>string</code></td><td>Carried for templates; not rendered by core.</td></tr>
+<tr><td><code>language</code></td><td><code>string</code></td><td><code>lang</code> attribute on the <code>&lt;html&gt;</code> element.</td></tr>
+<tr><td><code>googleSiteVerification</code></td><td><code>string</code></td><td>Example <code>Head</code> emits the meta tag when non-empty.</td></tr>
+<tr><td><code>bingSiteVerification</code></td><td><code>string</code></td><td>Carried for templates; not rendered by core.</td></tr>
+<tr><td><code>rssUrl</code></td><td><code>string</code></td><td>Optional, reserved for templates. There is no built-in RSS writer.</td></tr>
+<tr><td><code>menu</code></td><td><code>{ name, url }[]</code></td><td>Base navigation. Pages with <code>menu: main</code> are appended and sorted by <code>weight</code> descending unless <code>mergePageMenu</code> is <code>false</code>.</td></tr>
+<tr><td><code>pageSize</code></td><td><code>number</code></td><td>Default cards per paginated listing. Must be at least 1.</td></tr>
+<tr><td><code>siteUrl</code></td><td><code>string</code></td><td>Absolute site origin, used for canonical URLs, Open Graph tags, sitemap, and robots file. Avoid a trailing slash.</td></tr>
+<tr><td><code>contentDir</code></td><td><code>string</code></td><td>Directory scanned for content files.</td></tr>
+<tr><td><code>distributionDir</code></td><td><code>string</code></td><td>Output directory, usually <code>dist</code>.</td></tr>
+<tr><td><code>staticDir</code></td><td><code>string</code></td><td>Optional. Files are copied into <code>distributionDir</code>, preserving relative paths. Omit it to skip static copying.</td></tr>
+<tr><td><code>stylesheetPath</code></td><td><code>string</code></td><td>Optional. CSS file read at build time. Omit it to skip reading a stylesheet.</td></tr>
+</tbody>
+</table>
+<h2 id="feature-toggles">Feature toggles</h2>
+<p>Every toggle has a default that preserves the original behavior.</p>
+<table>
+<thead>
+<tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>includeDrafts</code></td><td><code>false</code></td><td>Include <code>draft: true</code> entries in output, listings, and the sitemap.</td></tr>
+<tr><td><code>generateSitemap</code></td><td><code>true</code></td><td>Write the sitemap.</td></tr>
+<tr><td><code>generateRobotsTxt</code></td><td><code>true</code></td><td>Write the robots file.</td></tr>
+<tr><td><code>generate404</code></td><td><code>true</code></td><td>Render <code>NotFoundTemplate</code> to the 404 output path. Also skipped automatically when <code>NotFoundTemplate</code> is omitted.</td></tr>
+<tr><td><code>copyStatic</code></td><td><code>true</code></td><td>Scan and copy <code>staticDir</code>. Skipped automatically when <code>staticDir</code> is omitted.</td></tr>
+<tr><td><code>mergePageMenu</code></td><td><code>true</code></td><td>Merge pages with <code>menu: main</code> into <code>site.menu</code>. Set to <code>false</code> to keep only the configured menu items.</td></tr>
+</tbody>
+</table>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    <span class="hljs-comment">// ...core fields...</span>
+    <span class="hljs-attr">includeDrafts</span>: process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span>,
+    <span class="hljs-attr">generateSitemap</span>: <span class="hljs-literal">false</span>,
+    <span class="hljs-attr">generateRobotsTxt</span>: <span class="hljs-literal">false</span>,
+  },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p>Drafts are still processed through content hooks even when <code>includeDrafts</code> is
+<code>false</code>. See <a href="/content.html#drafts">Content &amp; Frontmatter</a> for the basics and
+<a href="/plugins.html#draft-aware-content-hooks">Plugins</a> for the hook details.</p>
+<h2 id="content-options">Content options</h2>
+<table>
+<thead>
+<tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>contentExtensions</code></td><td><code>['.md', '.mdx']</code></td><td>Extensions scanned in <code>contentDir</code>. <code>.mdx</code> renders as MDX; other extensions render as Markdown.</td></tr>
+<tr><td><code>readingTimeWpm</code></td><td><code>200</code></td><td>Words per minute used to compute <code>post.readingTime</code>. Must be greater than 0.</td></tr>
+</tbody>
+</table>
+<p>Collections, sorting, taxonomies, and the main listing are optional content
+organization features. See
+<a href="/content-organization.html">Collections, Sorting &amp; Taxonomies</a>.</p>
+<h2 id="styles-with-kinu">Styles with Kinu</h2>
+<p>Kinu is on by default. With <code>useKinu: true</code> (or omitted),
+<code>kinuStylesheetPath</code> is required and the generated stylesheet contains Kinu's
+stylesheet followed by <code>stylesheetPath</code>. Your CSS comes last and wins on equal
+specificity.</p>
+<p>To build without Kinu, set <code>useKinu: false</code> and leave out
+<code>kinuStylesheetPath</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    <span class="hljs-comment">// ...other configuration...</span>
+    <span class="hljs-attr">useKinu</span>: <span class="hljs-literal">false</span>,
+    <span class="hljs-attr">stylesheetPath</span>: <span class="hljs-string">&#x27;static/main.css&#x27;</span>,
+  },
+  <span class="hljs-title class_">Template</span>,
+);
+</code></pre></figure>
+<p><code>stylesheetPath</code> is optional as well. When neither Kinu nor <code>stylesheetPath</code>
+produces CSS, no stylesheet file is written. Plugins can still generate CSS
+through the <code>styles</code> hook.</p>
+<p>In a normal project both packages live in the project's own <code>node_modules</code>, so
+<code>node_modules/kinu/dist/index.css</code> works. The example lives in a Bun workspace
+whose dependencies are hoisted to the repository root, so its config uses
+<code>../node_modules/kinu/dist/index.css</code>. Paths are always resolved from the
+directory where you run the build.</p>
+<h2 id="urls-and-generated-filenames">URLs and generated filenames</h2>
+<table>
+<thead>
+<tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>urlStyle</code></td><td><code>&quot;flat&quot;</code></td><td><code>flat</code> writes <code>&lt;slug&gt;.html</code>; <code>directory</code> writes <code>&lt;slug&gt;/index.html</code>. Menu links and sitemap entry URLs follow the same style.</td></tr>
+<tr><td><code>filenames.styles</code></td><td><code>&quot;styles.css&quot;</code></td><td>Generated stylesheet path, relative to <code>distributionDir</code>.</td></tr>
+<tr><td><code>filenames.notFound</code></td><td><code>&quot;404.html&quot;</code></td><td>Generated 404 path.</td></tr>
+<tr><td><code>filenames.sitemap</code></td><td><code>&quot;sitemap.xml&quot;</code></td><td>Generated sitemap path.</td></tr>
+<tr><td><code>filenames.robotsTxt</code></td><td><code>&quot;robots.txt&quot;</code></td><td>Generated robots path.</td></tr>
+</tbody>
+</table>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-attr">urlStyle</span>: <span class="hljs-string">&#x27;directory&#x27;</span>,
+<span class="hljs-attr">filenames</span>: {
+  <span class="hljs-attr">styles</span>: <span class="hljs-string">&#x27;assets/site.a1b2c3.css&#x27;</span>,
+  <span class="hljs-attr">notFound</span>: <span class="hljs-string">&#x27;404/index.html&#x27;</span>,
+  <span class="hljs-attr">sitemap</span>: <span class="hljs-string">&#x27;meta/sitemap.xml&#x27;</span>,
+  <span class="hljs-attr">robotsTxt</span>: <span class="hljs-string">&#x27;meta/robots.txt&#x27;</span>,
+},
+</code></pre></figure>
+<p>Filenames are relative to <code>distributionDir</code>, may contain subdirectories, and
+are validated against path traversal. The robots file points at the configured
+sitemap filename, and templates can resolve the same names with
+<code>outputFileName(site, 'styles')</code> (or <code>'notFound'</code>, <code>'sitemap'</code>,
+<code>'robotsTxt'</code>). Use <code>entryUrl(post.slug, site)</code> for entry links so they follow
+<code>urlStyle</code>. Use <code>listingUrl(basePath)</code> for listing links; listings and taxonomy
+pages always use directory-style URLs with a trailing slash. The full output
+tree is described in <a href="/site-output.html">Generated Output &amp; SEO</a>.</p>
+<h2 id="how-menu-entries-are-collected">How menu entries are collected</h2>
+<ol>
+<li>Start with the <code>menu</code> array from the config.</li>
+<li>Scan <code>contentDir</code> for files matching <code>contentExtensions</code>.</li>
+<li>Unless <code>mergePageMenu</code> is <code>false</code>, append <code>{ name: title, url }</code> for every
+page with <code>type: page</code> and <code>menu: main</code>. The URL follows <code>urlStyle</code>, so
+<code>about.md</code> becomes <code>/about.html</code> or <code>/about/</code>.</li>
+<li>Sort the appended page entries by <code>weight</code> descending.</li>
+<li>Run the <code>menu</code> plugin hooks, which may replace the final array.</li>
+</ol>
+<p>The build copies the menu before appending, so calling <code>hummingbunBuild</code> twice
+in the same process does not duplicate entries. The caller's config object is
+never mutated: plugin <code>config</code> hooks and generated menu/page updates apply to a
+build-local copy.</p>
+<p>The example documentation site groups its sidebar into Basics and Advanced
+with the <code>docsNav</code> custom config field in <code>user.config.ts</code>; this is a template
+convention, not a core option.</p>
+<h2 id="going-further">Going further</h2>
+<p>These options are intentionally documented with the features they enable:</p>
+<ul>
+<li>Collections, sorting, taxonomies, and <code>postsIndex</code> —
+<a href="/content-organization.html">Collections, Sorting &amp; Taxonomies</a>.</li>
+<li>Frontmatter parsers, Markdown/MDX renderer overrides, and custom config
+typing — <a href="/extending.html">Extending Hummingbun</a>.</li>
+<li>Island entrypoints and <code>islandBuild</code> — <a href="/islands.html">Islands</a>.</li>
+<li><code>extraOutputDirs</code>, <code>transformBundledIsland</code>, and other plugin output
+helpers — <a href="/plugins.html">Plugins</a> and
+<a href="/site-output.html">Generated Output &amp; SEO</a>.</li>
+<li>Build logging, sitemap, robots, and static file details —
+<a href="/site-output.html">Generated Output &amp; SEO</a>.</li>
+</ul>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

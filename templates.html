@@ -1,0 +1,156 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Templates · Hummingbun</title><meta name="description" content="The template components, their props, and the Page shell."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Templates · Hummingbun"/><meta property="og:description" content="The template components, their props, and the Page shell."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/templates.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Templates · Hummingbun"/><meta name="twitter:description" content="The template components, their props, and the Page shell."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/templates.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link is-active" aria-current="page">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Templates</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#wiring-templates-up">Wiring templates up</a></li><li class="post-toc-item post-toc-depth-2"><a href="#which-template-is-used">Which template is used</a></li><li class="post-toc-item post-toc-depth-2"><a href="#props">Props</a></li><li class="post-toc-item post-toc-depth-3"><a href="#posttemplate-and-pagetemplate-postpageprops">PostTemplate and PageTemplate ( PostPageProps )</a></li><li class="post-toc-item post-toc-depth-3"><a href="#postlisttemplate-postlistprops">PostListTemplate ( PostListProps )</a></li><li class="post-toc-item post-toc-depth-3"><a href="#taxonomytemplate-taxonomyindexprops">TaxonomyTemplate ( TaxonomyIndexProps )</a></li><li class="post-toc-item post-toc-depth-3"><a href="#notfoundtemplate-notfoundpageprops">NotFoundTemplate ( NotFoundPageProps )</a></li><li class="post-toc-item post-toc-depth-2"><a href="#the-page-shell">The Page shell</a></li><li class="post-toc-item post-toc-depth-2"><a href="#pageprops">PageProps</a></li><li class="post-toc-item post-toc-depth-2"><a href="#using-kinu">Using Kinu</a></li><li class="post-toc-item post-toc-depth-2"><a href="#going-further">Going further</a></li></ul></nav><div class="post-content" k="prose"><p>The second argument to <code>hummingbunBuild</code> is a <code>TemplateConfig</code>. It maps Preact
+components to the generated pages.</p>
+<table>
+<thead>
+<tr><th>Template</th><th>Props</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PostTemplate</code></td><td><code>PostPageProps&lt;TSite&gt;</code></td><td>Every post by default.</td></tr>
+<tr><td><code>PageTemplate</code></td><td><code>PostPageProps&lt;TSite&gt;</code></td><td>Optional. Standalone pages, falling back to <code>PostTemplate</code>.</td></tr>
+<tr><td><code>PostListTemplate</code></td><td><code>PostListProps&lt;TSite&gt;</code></td><td>Main listing, collection listings, and paginated taxonomy listings.</td></tr>
+<tr><td><code>TaxonomyTemplate</code></td><td><code>TaxonomyIndexProps&lt;TSite&gt;</code></td><td>Enabled taxonomy indexes such as <code>categories/index.html</code>.</td></tr>
+<tr><td><code>NotFoundTemplate</code></td><td><code>NotFoundPageProps&lt;TSite&gt;</code></td><td>Optional. The 404 page. Omit it or set <code>generate404: false</code> to skip.</td></tr>
+<tr><td><code>entryTemplates</code></td><td><code>Record&lt;string, ComponentType&lt;PostPageProps&lt;TSite&gt;&gt;&gt;</code></td><td>Optional named templates. See <a href="/extending.html#named-templates">Extending Hummingbun</a>.</td></tr>
+</tbody>
+</table>
+<h2 id="wiring-templates-up">Wiring templates up</h2>
+<p><code>template/index.tsx</code> exports the configuration object:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">TemplateConfig</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">ExampleSiteConfig</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;../site.config&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">NotFoundPage</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./NotFoundPage&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">PostList</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./PostList&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">PostPage</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./PostPage&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">StaticPage</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./StaticPage&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">TaxonomyIndex</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./TaxonomyIndex&#x27;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">Template</span>: <span class="hljs-title class_">TemplateConfig</span>&lt;<span class="hljs-title class_">ExampleSiteConfig</span>&gt; = {
+  <span class="hljs-title class_">PostTemplate</span>: <span class="hljs-title class_">PostPage</span>,
+  <span class="hljs-title class_">PageTemplate</span>: <span class="hljs-title class_">StaticPage</span>,
+  <span class="hljs-title class_">PostListTemplate</span>: <span class="hljs-title class_">PostList</span>,
+  <span class="hljs-title class_">TaxonomyTemplate</span>: <span class="hljs-title class_">TaxonomyIndex</span>,
+  <span class="hljs-title class_">NotFoundTemplate</span>: <span class="hljs-title class_">NotFoundPage</span>,
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title class_">Template</span>;
+</code></pre></figure>
+<p>The type parameter carries project-specific site fields into every prop
+contract. <code>TemplateConfig</code> without a type parameter defaults to the open
+<code>SiteConfig</code>, so extra fields are still readable through the index signature,
+just not typed. The example site declares <code>ExampleSiteConfig</code> in
+<code>site.config.ts</code> and uses it here, in every template, and in the plugin array.
+See <a href="/extending.html#2-type-custom-config-through-templates">Extending Hummingbun</a>
+for typing custom config fields.</p>
+<h2 id="which-template-is-used">Which template is used</h2>
+<ol>
+<li><strong>Posts</strong> use <code>PostTemplate</code>.</li>
+<li><strong>Pages</strong> use <code>PageTemplate</code> when present, otherwise <code>PostTemplate</code>.</li>
+<li><strong>Listings</strong> use <code>PostListTemplate</code>; taxonomy indexes use
+<code>TaxonomyTemplate</code>; the 404 page uses <code>NotFoundTemplate</code> when supplied.</li>
+</ol>
+<p>Collections and named templates add one more layer: <code>template</code> frontmatter can
+select an entry from <code>entryTemplates</code>, and plugins can choose a component with
+the <code>resolveTemplate</code> hook. Both are described in
+<a href="/extending.html#named-templates">Extending Hummingbun</a>.</p>
+<h2 id="props">Props</h2>
+<h3 id="posttemplate-and-pagetemplate-postpageprops">PostTemplate and PageTemplate (<code>PostPageProps</code>)</h3>
+<table>
+<thead>
+<tr><th>Prop</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>site</code></td><td><code>TSite</code></td><td>Current site configuration, including custom fields.</td></tr>
+<tr><td><code>post</code></td><td><code>Post</code></td><td>Rendered post, page, or collection entry, with custom frontmatter.</td></tr>
+<tr><td><code>previous</code></td><td><code>Post | undefined</code></td><td>Previous entry in the sorted list, when there is one.</td></tr>
+<tr><td><code>next</code></td><td><code>Post | undefined</code></td><td>Next entry in the sorted list, when there is one.</td></tr>
+</tbody>
+</table>
+<p>Posts and collection entries receive neighbors within their own list. Pages do
+not receive neighbors. Use <code>entryUrl(post.slug, site)</code> for links rather than
+hardcoding <code>.html</code>, so the template works with either <code>urlStyle</code>.</p>
+<h3 id="postlisttemplate-postlistprops">PostListTemplate (<code>PostListProps</code>)</h3>
+<table>
+<thead>
+<tr><th>Prop</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>site</code></td><td><code>TSite</code></td><td>Current site configuration.</td></tr>
+<tr><td><code>title</code></td><td><code>string</code></td><td><code>Posts</code> for the main listing, a collection/listing title, or the taxonomy value.</td></tr>
+<tr><td><code>posts</code></td><td><code>Post[]</code></td><td>The current page slice.</td></tr>
+<tr><td><code>page</code></td><td><code>number</code></td><td>1-based page number.</td></tr>
+<tr><td><code>totalPages</code></td><td><code>number</code></td><td>Total pages in this listing.</td></tr>
+<tr><td><code>basePath</code></td><td><code>string</code></td><td>Empty for a root listing, or e.g. <code>tags/bun</code>, <code>docs</code>, <code>blog</code>.</td></tr>
+<tr><td><code>canonicalUrl</code></td><td><code>string</code></td><td>Absolute URL for this page.</td></tr>
+</tbody>
+</table>
+<h3 id="taxonomytemplate-taxonomyindexprops">TaxonomyTemplate (<code>TaxonomyIndexProps</code>)</h3>
+<table>
+<thead>
+<tr><th>Prop</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>site</code></td><td><code>TSite</code></td><td>Current site configuration.</td></tr>
+<tr><td><code>label</code></td><td><code>string</code></td><td>Taxonomy name, e.g. <code>categories</code>, <code>tags</code>, or <code>authors</code>.</td></tr>
+<tr><td><code>names</code></td><td><code>string[]</code></td><td>Sorted taxonomy values.</td></tr>
+<tr><td><code>title</code></td><td><code>string | undefined</code></td><td>Human-readable taxonomy title from config, when provided.</td></tr>
+</tbody>
+</table>
+<h3 id="notfoundtemplate-notfoundpageprops">NotFoundTemplate (<code>NotFoundPageProps</code>)</h3>
+<p>Only <code>site</code> is passed. The template is optional: when it is missing or
+<code>generate404</code> is <code>false</code>, the build skips both rendering and writing the 404
+file. Its output path is configurable via <code>filenames.notFound</code>.</p>
+<h2 id="the-page-shell">The <code>Page</code> shell</h2>
+<p>The demo keeps shared HTML, head, the left documentation sidebar, footer, and
+script tags in <code>template/Page.tsx</code>. <code>Head.tsx</code> adds title, description,
+canonical URL, Open Graph/Twitter tags, JSON-LD structured data, and optional
+Google site verification.</p>
+<p><code>Page</code> receives <code>PageProps&lt;ExampleSiteConfig&gt;</code>. The example renders:</p>
+<ul>
+<li><code>site.menu</code> as a vertical sidebar on desktop; on narrow screens the same
+navigation opens as a right-side drawer with a close button and search box at
+the top, highlighting the link matching the current <code>canonicalUrl</code>.</li>
+<li>A search box rendered through the example <code>Island</code> wrapper with the <code>search</code>
+component. Its URL comes from the custom <code>site.searchIndexUrl</code> config field
+and the index is emitted by the search plugin.</li>
+<li>A stylesheet link resolved with <code>outputFileName(site, 'styles')</code>, so custom
+<code>filenames.styles</code> values work.</li>
+<li>A footer credit and a repository link from the custom <code>site.repositoryUrl</code>
+field.</li>
+<li>One <code>&lt;script type=&quot;module&quot;&gt;</code> tag per island entrypoint, using
+<code>islandScriptFile()</code> from the package.</li>
+</ul>
+<p><code>PostPage.tsx</code> renders the plugin-generated <code>post.toc</code> table of contents when
+present, before the article body. It builds canonical and previous/next links
+with <code>entryUrl(post.slug, site)</code>, so it follows <code>urlStyle</code>.</p>
+<p>The example also self-hosts the Ubuntu and Ubuntu Mono font files under
+<code>static/fonts/</code> and loads them with <code>@font-face</code> in <code>static/main.css</code>. The
+font licence is shipped alongside them.</p>
+<h2 id="pageprops">PageProps</h2>
+<p><code>PageProps</code> includes <code>title</code>, <code>description</code>, <code>site</code>, <code>canonicalUrl</code>,
+<code>imageUrl</code>, <code>pageType</code>, <code>publishedTime</code>, <code>modifiedTime</code>, <code>tags</code>, <code>noIndex</code>,
+and <code>children</code>. Core only passes <code>PostPageProps</code> to <code>PostTemplate</code> and
+<code>PageTemplate</code>; the <code>Page</code> wrapper is a convention you control.</p>
+<h2 id="using-kinu">Using Kinu</h2>
+<p>The example uses <code>Prose</code> for rendered Markdown and <code>Badge</code> for tags, and leaves
+<code>useKinu</code> at its default <code>true</code>:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Prose</span>, <span class="hljs-title class_">Badge</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;kinu&#x27;</span>;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Badge</span> <span class="hljs-attr">variant</span>=<span class="hljs-string">&quot;secondary&quot;</span>&gt;</span>#{tag}<span class="hljs-tag">&lt;/<span class="hljs-name">Badge</span>&gt;</span></span>
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Prose</span>
+  <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;post-content&quot;</span>
+  <span class="hljs-attr">dangerouslySetInnerHTML</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">__html:</span> <span class="hljs-attr">post.body</span> }}
+/&gt;</span></span>
+</code></pre></figure>
+<p>Kinu's stylesheet is included before your site CSS in <code>dist/styles.css</code>.
+Override Kinu tokens or classes in <code>static/main.css</code>. To build without Kinu,
+set <code>useKinu: false</code>; see <a href="/configuration.html#styles-with-kinu">Configuration</a>.
+If you also omit <code>stylesheetPath</code>, the build skips emitting a stylesheet until
+a <code>styles</code> plugin hook generates CSS.</p>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li><a href="/extending.html">Extending Hummingbun</a> — named templates, plugin template
+selection, and typed custom config.</li>
+<li><a href="/plugins.html">Plugins</a> — <code>transformHtml</code> and other hooks that can alter
+rendered documents.</li>
+<li><a href="/islands.html">Islands</a> — adding client scripts and island markup.</li>
+</ul>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

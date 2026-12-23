@@ -1,0 +1,189 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Content &amp; Frontmatter · Hummingbun</title><meta name="description" content="Markdown, frontmatter, posts, pages, and drafts."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Content &amp; Frontmatter · Hummingbun"/><meta property="og:description" content="Markdown, frontmatter, posts, pages, and drafts."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/content.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Content &amp; Frontmatter · Hummingbun"/><meta name="twitter:description" content="Markdown, frontmatter, posts, pages, and drafts."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/content.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link is-active" aria-current="page">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Content &amp; Frontmatter</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#frontmatter">Frontmatter</a></li><li class="post-toc-item post-toc-depth-2"><a href="#supported-fields">Supported fields</a></li><li class="post-toc-item post-toc-depth-2"><a href="#custom-frontmatter">Custom frontmatter</a></li><li class="post-toc-item post-toc-depth-2"><a href="#posts-and-pages">Posts and pages</a></li><li class="post-toc-item post-toc-depth-2"><a href="#drafts">Drafts</a></li><li class="post-toc-item post-toc-depth-2"><a href="#markdown-mdx-and-raw-html">Markdown, MDX, and raw HTML</a></li><li class="post-toc-item post-toc-depth-2"><a href="#pagination">Pagination</a></li><li class="post-toc-item post-toc-depth-2"><a href="#reading-time">Reading time</a></li><li class="post-toc-item post-toc-depth-2"><a href="#trust-and-safety">Trust and safety</a></li><li class="post-toc-item post-toc-depth-2"><a href="#where-to-go-next">Where to go next</a></li></ul></nav><div class="post-content" k="prose"><p>Every file in <code>contentDir</code> whose extension is listed in <code>contentExtensions</code>
+becomes an entry. The default extensions are <code>.md</code> and <code>.mdx</code>. The file path
+relative to <code>contentDir</code>, without its extension, is used as the slug. For
+example, <code>content/notes/hello.md</code> becomes <code>/notes/hello.html</code> with the default
+<code>urlStyle: &quot;flat&quot;</code>, or <code>/notes/hello/</code> with <code>urlStyle: &quot;directory&quot;</code>.</p>
+<h2 id="frontmatter">Frontmatter</h2>
+<p>Frontmatter is optional. A file with no frontmatter block is still rendered;
+its title defaults to the slug and its whole body is used as content. This is
+handy for quick notes.</p>
+<p>YAML is the default:</p>
+<figure class="code-block" data-language="md"><figcaption class="code-block-label">MD</figcaption><pre><code class="language-md">---
+title: Hello World
+date: 2025-02-01
+description: A short summary for cards and metadata
+tags: [guide, bun]
+categories: [notes]
+image: /cover.png
+authorAvatar: /avatar.png
+<span class="hljs-section">draft: false
+---</span>
+
+Body content goes here. It is converted to HTML with
+<span class="hljs-code">`Bun.markdown.html`</span> (or compiled as MDX for <span class="hljs-code">`.mdx`</span> files).
+</code></pre></figure>
+<p>TOML is also supported and is selected automatically when the block is not a
+YAML mapping:</p>
+<figure class="code-block" data-language="md"><figcaption class="code-block-label">MD</figcaption><pre><code class="language-md">---
+title = &quot;TOML post&quot;
+date = 2025-02-02
+<span class="hljs-section">tags = [&quot;guide&quot;, &quot;toml&quot;]
+---</span>
+</code></pre></figure>
+<p>The frontmatter delimiter defaults to <code>---</code>. Custom delimiters, custom parsers,
+and the plugin <code>parseFrontmatter</code> hook are covered in
+<a href="/extending.html#custom-frontmatter-parser">Extending Hummingbun</a>.</p>
+<h2 id="supported-fields">Supported fields</h2>
+<table>
+<thead>
+<tr><th>Field</th><th>Type</th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>title</code></td><td><code>string</code></td><td>Card, page title, and menu label. Defaults to the slug.</td></tr>
+<tr><td><code>date</code></td><td><code>string</code></td><td>Default sort key (newest first) and sitemap <code>lastmod</code>.</td></tr>
+<tr><td><code>description</code></td><td><code>string</code></td><td>Card text, meta description fallback, and excerpt source.</td></tr>
+<tr><td><code>image</code></td><td><code>string</code></td><td>Stored on the post for templates; not used by core.</td></tr>
+<tr><td><code>authorAvatar</code></td><td><code>string</code></td><td>Stored on the post; defaults to <code>site.authorAvatar</code>.</td></tr>
+<tr><td><code>category</code> / <code>categories</code></td><td><code>string</code> or <code>string[]</code></td><td>Builds category listings and the category index.</td></tr>
+<tr><td><code>tags</code></td><td><code>string</code> or <code>string[]</code></td><td>Builds tag listings and the tag index.</td></tr>
+<tr><td><code>draft</code></td><td><code>true</code> or <code>&quot;true&quot;</code></td><td>Excluded from output unless <code>includeDrafts</code> is enabled, but still visible to content hooks.</td></tr>
+<tr><td><code>type</code></td><td><code>&quot;page&quot;</code></td><td>Makes the file a standalone page instead of a post.</td></tr>
+<tr><td><code>isPage</code></td><td><code>true</code> or <code>&quot;true&quot;</code></td><td>Legacy alias for <code>type: page</code>.</td></tr>
+<tr><td><code>collection</code></td><td><code>string</code></td><td>Places the entry in a named content collection.</td></tr>
+<tr><td><code>template</code></td><td><code>string</code></td><td>Selects a named template from <code>templates.entryTemplates</code>.</td></tr>
+<tr><td><code>menu</code></td><td><code>&quot;main&quot;</code></td><td>On a page, adds the page to the site menu.</td></tr>
+<tr><td><code>weight</code></td><td><code>number</code></td><td>Sort key for pages/posts and menu ordering; higher menu values come first.</td></tr>
+<tr><td><code>island</code></td><td><code>string</code></td><td>Exposed to templates as <code>post.island</code>.</td></tr>
+</tbody>
+</table>
+<p><code>collection</code> and <code>template</code> are parsed onto the <code>Post</code> as <code>post.collection</code>
+and <code>post.templateName</code>. <code>draft</code> and <code>weight</code> are available as <code>post.draft</code>
+and <code>post.weight</code>.</p>
+<h2 id="custom-frontmatter">Custom frontmatter</h2>
+<p>Any frontmatter key that is not in the core table is preserved:</p>
+<figure class="code-block" data-language="md"><figcaption class="code-block-label">MD</figcaption><pre><code class="language-md">---
+title: Custom fields
+toc: true
+search: false
+<span class="hljs-section">series: extensibility
+---</span>
+
+This page uses a custom <span class="hljs-code">`toc`</span> field.
+</code></pre></figure>
+<p>Custom fields are available in two places:</p>
+<ul>
+<li><code>post.frontmatter</code> contains the full parsed object.</li>
+<li>Each custom key is also copied onto the <code>Post</code> as a top-level property, so
+<code>post.toc</code> and <code>post.series</code> exist as well.</li>
+</ul>
+<p>Templates can read those fields directly. A typed cast keeps the template
+honest:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">const</span> toc = post.<span class="hljs-property">toc</span> <span class="hljs-keyword">as</span> <span class="hljs-title class_">TocEntry</span>[] | <span class="hljs-literal">undefined</span>;
+</code></pre></figure>
+<p>Reserved core keys and the raw frontmatter rules are listed in
+<a href="/extending.html#custom-frontmatter">Extending Hummingbun</a>. For an example,
+the TOC plugin reads <code>toc</code> and the search plugin checks <code>search</code>; see
+<a href="/plugins.html">Plugins</a>.</p>
+<h2 id="posts-and-pages">Posts and pages</h2>
+<p><strong>Posts</strong> (the default):</p>
+<ul>
+<li>Appear on the main paginated listing.</li>
+<li>Contribute to category and tag listings.</li>
+<li>Are included in <code>sitemap.xml</code>.</li>
+<li>Receive <code>previous</code>/<code>next</code> links in <code>PostTemplate</code>.</li>
+</ul>
+<p><strong>Pages</strong> (<code>type: page</code>):</p>
+<ul>
+<li>Are written to their own output path.</li>
+<li>Do not appear on the main posts listing.</li>
+<li>Are included in <code>sitemap.xml</code> and can be added to the menu with
+<code>menu: main</code>.</li>
+<li>Use <code>templates.PageTemplate</code> when provided, otherwise <code>templates.PostTemplate</code>.</li>
+</ul>
+<p>Collections are an optional way to group; they do not affect the basic post and
+page behavior above. See
+<a href="/content-organization.html#collections">Collections, Sorting &amp; Taxonomies</a>
+when you are ready for them.</p>
+<h2 id="drafts">Drafts</h2>
+<figure class="code-block" data-language="md"><figcaption class="code-block-label">MD</figcaption><pre><code class="language-md">---
+title: Work in Progress
+<span class="hljs-section">draft: true
+---</span>
+</code></pre></figure>
+<p>Drafts are never written to the output by default. They are not counted in
+pagination, taxonomies, listings, menus, or the sitemap.</p>
+<p>Set <code>includeDrafts: true</code> to include drafts in output and listings without
+editing their frontmatter. Drafts still run through the content pipeline, so
+plugins can inspect unfinished content; see
+<a href="/plugins.html#draft-aware-content-hooks">Plugins</a> for the plugin-side hooks
+(<code>ctx.drafts</code>, <code>ctx.isDraft</code>, and <code>post.draft</code>).</p>
+<h2 id="markdown-mdx-and-raw-html">Markdown, MDX, and raw HTML</h2>
+<p><code>.md</code> bodies are rendered with <code>Bun.markdown.html</code>. <code>.mdx</code> bodies are compiled
+with <code>@mdx-js/mdx</code> and rendered with Preact's JSX runtime. MDX supports JSX,
+imports, and expressions; imports resolve relative to the content file. The
+compiled output is static HTML, so no MDX runtime is shipped.
+<code>@mdx-js/mdx</code> is already a dependency of Hummingbun, so no extra install is
+needed.</p>
+<figure class="code-block" data-language="mdx"><figcaption class="code-block-label">MDX</figcaption><pre><code class="language-mdx">---
+<span class="hljs-section">title: A mixed page
+---</span>
+
+import Callout from &#x27;../components/Callout.tsx&#x27;;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Callout</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Hello&quot;</span>&gt;</span></span>This is a Preact component.<span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">Callout</span>&gt;</span></span>
+</code></pre></figure>
+<p>Set <code>contentExtensions</code> in the site config to add extensions. Any extension
+other than <code>.mdx</code> is treated as Markdown:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  { ...siteConfig, <span class="hljs-attr">contentExtensions</span>: [<span class="hljs-string">&#x27;.md&#x27;</span>, <span class="hljs-string">&#x27;.mdx&#x27;</span>, <span class="hljs-string">&#x27;.markdown&#x27;</span>] },
+  <span class="hljs-title class_">Template</span>,
+);
+</code></pre></figure>
+<p>Raw HTML in Markdown is preserved. Tables, fenced code blocks, lists, and links
+are supported. To import components, use MDX; see
+<a href="/mdx.html">MDX &amp; Components</a> and
+<a href="/islands-in-content.html">Islands in Markdown &amp; MDX</a>.</p>
+<p>Hummingbun also derives <code>post.readingTime</code> from the stripped body HTML, and
+exports <code>excerpt(post)</code> for the first 150 plain-text characters.</p>
+<h2 id="pagination">Pagination</h2>
+<p>The main listing and each collection or taxonomy listing are paginated by
+<code>site.pageSize</code> unless overridden. Page 1 is written as <code>index.html</code>; later
+pages use <code>page/&lt;n&gt;.html</code> under the same directory:</p>
+<figure class="code-block" data-language="text"><figcaption class="code-block-label">TEXT</figcaption><pre><code class="language-text">dist/index.html
+dist/page/2.html
+dist/categories/guide/index.html
+dist/categories/guide/page/2.html
+</code></pre></figure>
+<p>Moving or disabling the main listing, plus custom taxonomy pagination, is
+covered in <a href="/content-organization.html">Collections, Sorting &amp; Taxonomies</a>.</p>
+<h2 id="reading-time">Reading time</h2>
+<p>Reading time is calculated from the stripped body HTML:</p>
+<figure class="code-block" data-language="text"><figcaption class="code-block-label">TEXT</figcaption><pre><code class="language-text">readingTime = max(1, ceil(words / readingTimeWpm))
+</code></pre></figure>
+<p>Set <code>readingTimeWpm</code> in the site config to change the default 200 words per
+minute. Code-heavy tutorials, non-English content, and long-form articles can
+tune this without replacing the core calculation. Plugins can still overwrite
+<code>post.readingTime</code> in <code>transformPost</code>.</p>
+<h2 id="trust-and-safety">Trust and safety</h2>
+<p>Hummingbun treats content, templates, and plugins as trusted build-time code.</p>
+<ul>
+<li>Markdown keeps raw HTML. Scripts, iframes, or event handlers in content are
+written to the page.</li>
+<li>MDX is evaluated during the build. It can import modules and run JavaScript.</li>
+<li>Plugins run during the build with your process's file access.</li>
+<li><code>post.body</code> is inserted into templates as HTML, not sanitized.</li>
+<li>Island props and emitted files such as <code>search-index.json</code> are public in the
+final site.</li>
+</ul>
+<p>Do not build content or plugins from untrusted authors without sanitizing them
+first. Never put secrets in content, config, or island props.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="/content-organization.html">Collections, Sorting &amp; Taxonomies</a> — grouping,
+custom listings, and optional ordering.</li>
+<li><a href="/mdx.html">MDX &amp; Components</a> — importing components into content.</li>
+<li><a href="/extending.html">Extending Hummingbun</a> — custom frontmatter parsers and
+renderers.</li>
+<li><a href="/templates.html">Templates</a> — how entries become pages.</li>
+</ul>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

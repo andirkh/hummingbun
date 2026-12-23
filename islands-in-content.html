@@ -1,0 +1,123 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Islands in Markdown &amp; MDX · Hummingbun</title><meta name="description" content="Advanced guide to importing components, passing props, and mounting islands inside content."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Islands in Markdown &amp; MDX · Hummingbun"/><meta property="og:description" content="Advanced guide to importing components, passing props, and mounting islands inside content."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/islands-in-content.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Islands in Markdown &amp; MDX · Hummingbun"/><meta name="twitter:description" content="Advanced guide to importing components, passing props, and mounting islands inside content."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/islands-in-content.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link is-active" aria-current="page">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Islands in Markdown &amp; MDX</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#static-components-in-mdx">Static components in MDX</a></li><li class="post-toc-item post-toc-depth-2"><a href="#island-components-in-mdx">Island components in MDX</a></li><li class="post-toc-item post-toc-depth-3"><a href="#what-island-renders">What Island renders</a></li><li class="post-toc-item post-toc-depth-2"><a href="#passing-props-in-markdown">Passing props in Markdown</a></li><li class="post-toc-item post-toc-depth-2"><a href="#rules-for-island-props">Rules for island props</a></li><li class="post-toc-item post-toc-depth-2"><a href="#sharing-code-between-server-and-browser">Sharing code between server and browser</a></li></ul></nav><div class="post-content" k="prose"><p>MDX can import components. Some components only render HTML at build time.
+Others also become interactive islands in the browser. Both kinds receive
+props. The difference is how the props reach the browser.</p>
+<aside class="mdx-callout mdx-callout-info"><p class="mdx-callout-title">Short version</p><div class="mdx-callout-body">In Markdown, pass island props as JSON in data-props. In MDX, you can import the component and wrap it with Island so the same props are rendered at build time and serialized for the browser.</div></aside>
+<h2 id="static-components-in-mdx">Static components in MDX</h2>
+<p>A normal import is rendered at build time. Props go straight to the component,
+and no client code is involved. This callout is a normal Preact component from
+<code>components/Callout.tsx</code>:</p>
+<figure class="code-block" data-language="mdx"><figcaption class="code-block-label">MDX</figcaption><pre><code class="language-mdx">import Callout from &#x27;../components/Callout.tsx&#x27;;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Callout</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;Note&quot;</span> <span class="hljs-attr">tone</span>=<span class="hljs-string">&quot;info&quot;</span>&gt;</span></span>
+  This is rendered during the build.
+<span class="language-xml"><span class="hljs-tag">&lt;/<span class="hljs-name">Callout</span>&gt;</span></span>
+</code></pre></figure>
+<h2 id="island-components-in-mdx">Island components in MDX</h2>
+<p>An island has two parts: a Preact component and a client registration. The
+example wraps the component with <code>Island</code>, which renders the build-time
+fallback and adds the <code>data-island</code> attributes:</p>
+<p>Importing the component by itself only renders static HTML. The client
+registration is what makes it interactive, so use the wrapper when the
+component should mount in the browser.</p>
+<figure class="code-block" data-language="mdx"><figcaption class="code-block-label">MDX</figcaption><pre><code class="language-mdx">import Counter from &#x27;../components/Counter.tsx&#x27;;
+import Island from &#x27;../components/Island.tsx&#x27;;
+
+<span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Island</span>
+  <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;counter&quot;</span>
+  <span class="hljs-attr">component</span>=<span class="hljs-string">{Counter}</span>
+  <span class="hljs-attr">props</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">start:</span> <span class="hljs-attr">4</span>, <span class="hljs-attr">step:</span> <span class="hljs-attr">2</span> }}
+  <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;island-demo&quot;</span>
+/&gt;</span></span>
+</code></pre></figure>
+<p>The <code>props</code> object is passed once. <code>Island</code> passes it to the component for the
+build-time fallback and serializes it into <code>data-props</code> for the browser.</p>
+<p>This page runs the example live:</p>
+<div class="island-demo" data-island="counter" data-props="{&quot;start&quot;:4,&quot;step&quot;:2}"><div class="island-counter"><button type="button" class="island-button" aria-label="Decrease Count">−</button><output class="island-output" aria-live="polite"><span class="island-label">Count</span><strong>4</strong></output><button type="button" class="island-button" aria-label="Increase Count">+</button><button type="button" class="island-reset">Reset</button></div></div>
+<div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search from an article…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search from an article…" aria-label="Search from an article…"/></div></div>
+<p>The counter starts at 4 and changes by 2. The search box reads the JSON emitted
+by the search plugin. Both mount through the same client registry as the
+examples on the <a href="/islands.html">Islands</a> page.</p>
+<h3 id="what-island-renders">What <code>Island</code> renders</h3>
+<p>The build output is ordinary HTML. The fallback is the server-rendered
+component, and the props are a JSON string:</p>
+<figure class="code-block" data-language="html"><figcaption class="code-block-label">HTML</figcaption><pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>
+  <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;island-demo&quot;</span>
+  <span class="hljs-attr">data-island</span>=<span class="hljs-string">&quot;counter&quot;</span>
+  <span class="hljs-attr">data-props</span>=<span class="hljs-string">&#x27;{&quot;start&quot;:4,&quot;step&quot;:2}&#x27;</span>
+&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;island-counter&quot;</span>&gt;</span>…server-rendered counter…<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre></figure>
+<p>When the client script runs, <code>mountIslands</code> finds the element, clears the
+fallback, and renders the registered component with the parsed props. It uses
+<code>render</code>, not <code>hydrate</code>. The fallback is there for the first paint and for
+pages where JavaScript does not run.</p>
+<p>The wrapper also accepts a <code>fallback</code> prop if you want custom markup instead of
+the component's own build-time render.</p>
+<h2 id="passing-props-in-markdown">Passing props in Markdown</h2>
+<p>A <code>.md</code> file cannot import components. Use raw HTML with <code>data-island</code> and a
+JSON object in <code>data-props</code>. This is how the live counter on the
+<a href="/islands.html">Islands</a> page works:</p>
+<figure class="code-block" data-language="html"><figcaption class="code-block-label">HTML</figcaption><pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>
+  <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;island-demo&quot;</span>
+  <span class="hljs-attr">data-island</span>=<span class="hljs-string">&quot;counter&quot;</span>
+  <span class="hljs-attr">data-props</span>=<span class="hljs-string">&#x27;{&quot;start&quot;: 4, &quot;step&quot;: 2}&#x27;</span>
+&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">div</span>
+  <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;site-search&quot;</span>
+  <span class="hljs-attr">data-island</span>=<span class="hljs-string">&quot;search&quot;</span>
+  <span class="hljs-attr">data-props</span>=<span class="hljs-string">&#x27;{&quot;src&quot;: &quot;/search-index.json&quot;, &quot;placeholder&quot;: &quot;Search docs…&quot;}&#x27;</span>
+&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre></figure>
+<p>Markdown preserves raw HTML, so these elements are written to the page and
+mounted by the same client script. For shorter syntax, a plugin can expand a
+token into this markup in <code>transformBody</code>. See <a href="/plugins.html">Plugins</a>.</p>
+<h2 id="rules-for-island-props">Rules for island props</h2>
+<ul>
+<li><strong>Props must be serializable.</strong> They are passed through <code>JSON.stringify</code>.
+Use strings, numbers, booleans, arrays, plain objects, and <code>null</code>.</li>
+<li><strong>Props are public.</strong> They are serialized into the page HTML. Never pass
+secrets or server-only data.</li>
+<li><strong><code>data-props</code> must be an object.</strong> Arrays and primitive values are ignored
+with a console warning.</li>
+<li><strong>Use the component's prop names.</strong> <code>props={{ start: 4 }}</code> passes <code>start</code> to
+both the fallback and the browser component.</li>
+<li><strong>Share the component.</strong> The build-time fallback and the client registry
+must import the same pure component. Keep browser side effects out of the
+shared module.</li>
+<li><strong>The name must match the registry.</strong> <code>name=&quot;counter&quot;</code> corresponds to
+<code>registry.counter</code> in the client entrypoint.</li>
+<li><strong>The island script must load.</strong> The example <code>Page</code> template renders script
+tags for <code>site.islandEntrypoints</code>. A custom shell must do the same.</li>
+<li><strong>Components must be build-safe.</strong> MDX imports run during the build. Put
+<code>document</code>, <code>window</code>, and other browser-only access in event handlers or
+effects, never at module scope.</li>
+<li><strong>This is rendering, not hydration.</strong> <code>mountIslands</code> replaces the fallback
+instead of reusing it.</li>
+</ul>
+<h2 id="sharing-code-between-server-and-browser">Sharing code between server and browser</h2>
+<p>The example keeps pure components in <code>components/</code>, and keeps the client
+registration in <code>islands.tsx</code>:</p>
+<figure class="code-block" data-language="text"><figcaption class="code-block-label">TEXT</figcaption><pre><code class="language-text">example/
+├── components/
+│   ├── Counter.tsx      # pure Preact component
+│   ├── Island.tsx       # data-island wrapper
+│   ├── Search.tsx       # pure Preact component
+│   └── Callout.tsx      # static MDX component
+├── islands.tsx          # registry + mountIslands call
+├── template/Page.tsx    # renders the search island and script tags
+└── content/
+    └── islands-in-content.mdx
+</code></pre></figure>
+<p>The registry is small:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">import</span> { mountIslands } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun/islands&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Counter</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./components/Counter&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Search</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./components/Search&#x27;</span>;
+
+<span class="hljs-keyword">const</span> registry = { <span class="hljs-attr">counter</span>: <span class="hljs-title class_">Counter</span>, <span class="hljs-attr">search</span>: <span class="hljs-title class_">Search</span> };
+<span class="hljs-title function_">mountIslands</span>(registry);
+</code></pre></figure>
+<p>Because the component and its props are shared, the fallback and the browser
+island cannot drift apart. The search plugin emits <code>search-index.json</code>, the
+page passes <code>src</code> as a prop, and the search island fetches that file.</p></div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

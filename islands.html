@@ -1,0 +1,156 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Islands · Hummingbun</title><meta name="description" content="Advanced client-side Preact interactivity for selected parts of static pages."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Islands · Hummingbun"/><meta property="og:description" content="Advanced client-side Preact interactivity for selected parts of static pages."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/islands.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Islands · Hummingbun"/><meta name="twitter:description" content="Advanced client-side Preact interactivity for selected parts of static pages."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/islands.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link is-active" aria-current="page">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Islands</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#1-add-a-client-entrypoint">1. Add a client entrypoint</a></li><li class="post-toc-item post-toc-depth-2"><a href="#2-build-the-entrypoint">2. Build the entrypoint</a></li><li class="post-toc-item post-toc-depth-2"><a href="#3-mark-up-the-page">3. Mark up the page</a></li><li class="post-toc-item post-toc-depth-2"><a href="#frontmatter-metadata">Frontmatter metadata</a></li><li class="post-toc-item post-toc-depth-2"><a href="#build-time-data-for-islands">Build-time data for islands</a></li><li class="post-toc-item post-toc-depth-2"><a href="#bundler-options-and-post-processing">Bundler options and post-processing</a></li><li class="post-toc-item post-toc-depth-2"><a href="#notes-and-limits">Notes and limits</a></li></ul></nav><div class="post-content" k="prose"><p>Islands are optional. A site with only static pages does not need any client
+JavaScript.</p>
+<p>An island is a small Preact component that is mounted in the browser on an
+otherwise static page. Hummingbun does not hydrate pages automatically: it
+bundles the client entrypoints you list, and those scripts mount themselves
+into elements marked with <code>data-island</code>.</p>
+<h2 id="1-add-a-client-entrypoint">1. Add a client entrypoint</h2>
+<p>Create <code>islands.tsx</code> next to your build script:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx"><span class="hljs-keyword">import</span> { mountIslands } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun/islands&#x27;</span>;
+<span class="hljs-keyword">import</span> { useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;preact/hooks&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Counter</span>(<span class="hljs-params">{ start = <span class="hljs-number">0</span> }: { start?: <span class="hljs-built_in">number</span> }</span>) {
+  <span class="hljs-keyword">const</span> [count, setCount] = <span class="hljs-title function_">useState</span>(start);
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;island-counter&quot;</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> setCount((value) =&gt; value - 1)}&gt;−<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">output</span>&gt;</span>{count}<span class="hljs-tag">&lt;/<span class="hljs-name">output</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> setCount((value) =&gt; value + 1)}&gt;+<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+}
+
+<span class="hljs-title function_">mountIslands</span>({ <span class="hljs-attr">counter</span>: <span class="hljs-title class_">Counter</span> });
+</code></pre></figure>
+<p>The registry maps the value of <code>data-island</code> to a Preact component.
+<code>mountIslands</code> scans the document for <code>[data-island]</code>, reads <code>data-props</code> as
+JSON, and renders the matching component into each element. Unknown island
+names and malformed props produce console warnings instead of crashing.</p>
+<h2 id="2-build-the-entrypoint">2. Build the entrypoint</h2>
+<p>List the client entrypoints in <code>SiteConfig</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    <span class="hljs-comment">// ...other configuration...</span>
+    <span class="hljs-attr">islandEntrypoints</span>: [<span class="hljs-string">&#x27;islands.tsx&#x27;</span>],
+  },
+  <span class="hljs-title class_">Template</span>,
+);
+</code></pre></figure>
+<p>Each entrypoint is bundled with <code>Bun.build</code> for the browser, minified, and
+written to the distribution directory using the entrypoint's basename. The
+build and the templates share <code>islandScriptFile()</code>, so <code>islands.tsx</code> becomes
+<code>dist/islands.js</code>, and templates can load it as <code>/islands.js</code>.</p>
+<p>The example <code>Page.tsx</code> renders a script tag for every configured entrypoint:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx">{(site.<span class="hljs-property">islandEntrypoints</span> ?? []).<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">entrypoint</span>) =&gt;</span> (
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">script</span>
+    <span class="hljs-attr">key</span>=<span class="hljs-string">{entrypoint}</span>
+    <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span>
+    <span class="hljs-attr">src</span>=<span class="hljs-string">{</span>`/${<span class="hljs-attr">islandScriptFile</span>(<span class="hljs-attr">entrypoint</span>)}`}
+  /&gt;</span></span>
+))}
+</code></pre></figure>
+<p>Entrypoints are resolved relative to the site root, so run the build from the
+directory containing <code>hummingbun.tsx</code>.</p>
+<h2 id="3-mark-up-the-page">3. Mark up the page</h2>
+<p>Add an element with <code>data-island</code> and optional JSON props:</p>
+<figure class="code-block" data-language="html"><figcaption class="code-block-label">HTML</figcaption><pre><code class="language-html"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>
+  <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;island-demo&quot;</span>
+  <span class="hljs-attr">data-island</span>=<span class="hljs-string">&quot;counter&quot;</span>
+  <span class="hljs-attr">data-props</span>=<span class="hljs-string">&#x27;{&quot;start&quot;: 4, &quot;step&quot;: 2}&#x27;</span>
+&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span> <span class="hljs-attr">disabled</span>&gt;</span>Loading counter island…<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre></figure>
+<p>The inner HTML is a static fallback. When the client script runs,
+<code>mountIslands</code> renders the Preact component into the element and replaces the
+fallback.</p>
+<p>This page renders the live Counter island from <code>example/components/Counter.tsx</code>
+(registered in <code>example/islands.tsx</code>):</p>
+<div class="island-demo" data-island="counter" data-props='{"start": 4, "step": 2}'>
+  <button type="button" disabled>Loading counter island…</button>
+</div>
+<p>Try the buttons. The rest of the page is plain HTML; only the counter is
+interactive. This page is a <code>.md</code> file, so the props travel in <code>data-props</code> as
+JSON instead of being passed by an import. See
+<a href="/islands-in-content.html">Islands in Markdown &amp; MDX</a> for importing components
+in <code>.mdx</code> and for the full props rules.</p>
+<h2 id="frontmatter-metadata">Frontmatter metadata</h2>
+<p>A post or page can also set <code>island</code> in its frontmatter:</p>
+<figure class="code-block" data-language="md"><figcaption class="code-block-label">MD</figcaption><pre><code class="language-md">---
+title: Interactive Demo
+<span class="hljs-section">island: counter
+---</span>
+</code></pre></figure>
+<p>This is exposed to templates as <code>post.island</code>. Core does not render island
+markup from it; use it when a template needs to choose a wrapper, pick a
+client script, or display metadata.</p>
+<h2 id="build-time-data-for-islands">Build-time data for islands</h2>
+<p>Islands become much more useful when the build prepares their data. The
+example site does this in three pieces:</p>
+<ol>
+<li>
+<p>The <strong>search plugin</strong> collects every published post, page, and collection
+entry in <code>transformPost</code>, skips drafts, and writes <code>dist/search-index.json</code>
+with <code>ctx.emitFile</code> in <code>buildEnd</code>. See <a href="/plugins.html">Plugins</a>.</p>
+</li>
+<li>
+<p><code>site.searchIndexUrl</code> is a custom config field that holds the URL of that
+JSON file. The template passes it to the island as JSON props:</p>
+<figure class="code-block" data-language="tsx"><figcaption class="code-block-label">TSX</figcaption><pre><code class="language-tsx">&lt;<span class="hljs-title class_">Island</span>
+  <span class="hljs-keyword">class</span>=<span class="hljs-string">&quot;site-search&quot;</span>
+  name=<span class="hljs-string">&quot;search&quot;</span>
+  component={<span class="hljs-title class_">Search</span>}
+  props={{
+    <span class="hljs-attr">src</span>: site.<span class="hljs-property">searchIndexUrl</span>,
+    <span class="hljs-attr">placeholder</span>: <span class="hljs-string">&#x27;Search docs…&#x27;</span>,
+  }}
+/&gt;
+</code></pre></figure>
+</li>
+<li>
+<p>The client entrypoint registers a <code>search</code> component, reads the <code>src</code>
+prop, and fetches the index lazily when the field receives focus. Type into
+the search box in the sidebar to try it.</p>
+</li>
+</ol>
+<p>The key split is that the plugin runs at build time and the island runs in the
+browser. The island receives a small JSON prop pointing at a larger generated
+artifact; it does not need to know how the index was produced.</p>
+<p>A plugin can also add island entrypoints through its <code>islands</code> hook. The hook
+runs before templates render, so <code>site.islandEntrypoints</code> already contains the
+final list when <code>Page.tsx</code> emits script tags.</p>
+<h2 id="bundler-options-and-post-processing">Bundler options and post-processing</h2>
+<p><code>site.islandBuild</code> passes overrides to <code>Bun.build</code>, such as <code>minify: false</code>,
+<code>sourcemap: 'external'</code>, or <code>splitting: true</code>. The defaults remain
+<code>target: 'browser'</code> and <code>minify: true</code>.</p>
+<p>Every artifact emitted for an island (the script, chunks, source maps, and
+assets) runs through the <code>transformBundledIsland</code> hook before it is written.
+A plugin can add a license banner or wrapper without editing the client
+entrypoint:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:banner&#x27;</span>,
+  <span class="hljs-title function_">transformBundledIsland</span>(<span class="hljs-params">island</span>) {
+    <span class="hljs-keyword">if</span> (island.<span class="hljs-property">path</span>.<span class="hljs-title function_">endsWith</span>(<span class="hljs-string">&#x27;.js&#x27;</span>) &amp;&amp; <span class="hljs-keyword">typeof</span> island.<span class="hljs-property">content</span> === <span class="hljs-string">&#x27;string&#x27;</span>) {
+      <span class="hljs-keyword">return</span> { ...island, <span class="hljs-attr">content</span>: <span class="hljs-string">`/* © My Site */\n<span class="hljs-subst">${island.content}</span>`</span> };
+    }
+  },
+});
+</code></pre></figure>
+<p>See <a href="/configuration.html">Configuration</a> and
+<a href="/plugins.html#post-processing-bundled-island-javascript">Plugins</a>.</p>
+<h2 id="notes-and-limits">Notes and limits</h2>
+<ul>
+<li><code>mountIslands</code> uses Preact's <code>render</code>, not <code>hydrate</code>. The markup inside
+<code>[data-island]</code> is a fallback that gets replaced.</li>
+<li>Islands are mounted once when the script runs. Call <code>mountIslands</code> again if
+you inject new elements later; already-mounted elements are skipped.</li>
+<li>The script is loaded on every page that uses the example <code>Page.tsx</code>. Keep
+entrypoints small, or make the script tag conditional in your own template.</li>
+<li>The browser bundle is built separately. The example <code>Island</code> wrapper renders
+a build-time fallback and serializes the same props into <code>data-props</code>.</li>
+<li><code>data-props</code> must be a JSON object. Arrays and primitives are ignored.</li>
+<li>The example loads its island script on every page and the search field
+fetches <code>search-index.json</code> only after the first interaction.</li>
+</ul>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

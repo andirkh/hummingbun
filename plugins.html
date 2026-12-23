@@ -1,0 +1,470 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Plugins · Hummingbun</title><meta name="description" content="Advanced build-time hooks that extend every step of hummingbunBuild."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Plugins · Hummingbun"/><meta property="og:description" content="Advanced build-time hooks that extend every step of hummingbunBuild."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/plugins.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Plugins · Hummingbun"/><meta name="twitter:description" content="Advanced build-time hooks that extend every step of hummingbunBuild."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/plugins.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link is-active" aria-current="page">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Plugins</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#the-plugin-shape">The plugin shape</a></li><li class="post-toc-item post-toc-depth-2"><a href="#context">Context</a></li><li class="post-toc-item post-toc-depth-2"><a href="#hooks">Hooks</a></li><li class="post-toc-item post-toc-depth-2"><a href="#draft-aware-content-hooks">Draft-aware content hooks</a></li><li class="post-toc-item post-toc-depth-2"><a href="#recipes-from-the-example-site">Recipes from the example site</a></li><li class="post-toc-item post-toc-depth-3"><a href="#table-of-contents-from-custom-frontmatter">Table of contents from custom frontmatter</a></li><li class="post-toc-item post-toc-depth-3"><a href="#search-index-for-an-island">Search index for an island</a></li><li class="post-toc-item post-toc-depth-3"><a href="#syntax-highlighting-and-labelled-code-blocks">Syntax highlighting and labelled code blocks</a></li><li class="post-toc-item post-toc-depth-3"><a href="#latex-math">LaTeX math</a></li><li class="post-toc-item post-toc-depth-2"><a href="#extending-the-pipeline">Extending the pipeline</a></li><li class="post-toc-item post-toc-depth-3"><a href="#custom-frontmatter-parser">Custom frontmatter parser</a></li><li class="post-toc-item post-toc-depth-3"><a href="#custom-markdown-and-mdx-renderers">Custom Markdown and MDX renderers</a></li><li class="post-toc-item post-toc-depth-3"><a href="#sorting-and-pinning">Sorting and pinning</a></li><li class="post-toc-item post-toc-depth-3"><a href="#dynamic-templates">Dynamic templates</a></li><li class="post-toc-item post-toc-depth-3"><a href="#registering-taxonomies-and-collections">Registering taxonomies and collections</a></li><li class="post-toc-item post-toc-depth-3"><a href="#post-processing-bundled-island-javascript">Post-processing bundled island JavaScript</a></li><li class="post-toc-item post-toc-depth-3"><a href="#writing-outside-the-web-root">Writing outside the web root</a></li><li class="post-toc-item post-toc-depth-2"><a href="#composing-plugins">Composing plugins</a></li><li class="post-toc-item post-toc-depth-2"><a href="#what-plugins-do-not-do">What plugins do not do</a></li></ul></nav><div class="post-content" k="prose"><p>You do not need plugins to build a basic site. They are the advanced, optional
+way to run build-time code at each step of the pipeline.</p>
+<p>A plugin is a plain object with a name and any combination of build-time
+hooks. Plugins run during the build, not in the browser. They receive the
+resolved site config, the posts and pages being built, and helpers for
+emitting files, so they can shape content, HTML, JSON, CSS, fonts, sitemaps,
+and anything else the site needs.</p>
+<p>Plugins are passed as the third argument to <code>hummingbunBuild</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { hummingbunBuild } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Template</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./template&#x27;</span>;
+<span class="hljs-keyword">import</span> { plugins } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./plugins&#x27;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>({ ...siteConfig, ...userConfig }, <span class="hljs-title class_">Template</span>, plugins);
+</code></pre></figure>
+<p>The argument is an array, so a site can compose as many plugins as it likes.
+Omitting it runs the core pipeline with no plugins.</p>
+<h2 id="the-plugin-shape">The plugin shape</h2>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { definePlugin } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">searchIndexPlugin</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">definePlugin</span>({
+    <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;my-site:search-index&#x27;</span>,
+    <span class="hljs-attr">enforce</span>: <span class="hljs-string">&#x27;normal&#x27;</span>,
+    <span class="hljs-title function_">transformPost</span>(<span class="hljs-params">post, ctx</span>) {
+      <span class="hljs-comment">// inspect post, collect data, or mutate it</span>
+    },
+    <span class="hljs-keyword">async</span> <span class="hljs-title function_">buildEnd</span>(<span class="hljs-params">ctx</span>) {
+      <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">emitFile</span>(<span class="hljs-string">&#x27;search-index.json&#x27;</span>, <span class="hljs-string">&#x27;[]&#x27;</span>);
+    },
+  });
+}
+</code></pre></figure>
+<table>
+<thead>
+<tr><th>Field</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>name</code></td><td>Required label used in error messages.</td></tr>
+<tr><td><code>enforce</code></td><td>Optional ordering: <code>pre</code>, <code>normal</code> (default), or <code>post</code>. Plugins with the same value keep array order.</td></tr>
+<tr><td>Hooks</td><td>Any of the lifecycle hooks in the table below. Each is optional.</td></tr>
+</tbody>
+</table>
+<p>Every hook can be synchronous or return a promise. A transform hook keeps the
+previous value when it returns <code>undefined</code>; return the new value to replace it.
+Mutating the value in place is also allowed. Errors thrown by a hook are
+wrapped with the plugin name and hook name.</p>
+<p><code>definePlugin()</code> is an identity helper exported by the package. It gives
+TypeScript a place to infer the plugin's site-config type and makes plugin
+factories read cleanly.</p>
+<h2 id="context">Context</h2>
+<p>Every hook receives a context object with these core fields:</p>
+<table>
+<thead>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>site</code></td><td><code>TSite</code></td><td>The resolved config copy, including custom fields and defaults.</td></tr>
+<tr><td><code>posts</code></td><td><code>Post[]</code></td><td>Mutable list of published posts.</td></tr>
+<tr><td><code>pages</code></td><td><code>Post[]</code></td><td>Mutable list of standalone pages.</td></tr>
+<tr><td><code>collections</code></td><td><code>Record&lt;string, Post[]&gt;</code></td><td>Mutable collection entries keyed by collection name.</td></tr>
+<tr><td><code>drafts</code></td><td><code>Post[]</code></td><td>Every draft entry processed, even when excluded from output.</td></tr>
+<tr><td><code>data</code></td><td><code>Record&lt;string, unknown&gt;</code></td><td>Shared mutable state for this build. Use namespaced keys.</td></tr>
+<tr><td><code>emitFile(path, content)</code></td><td><code>Promise&lt;void&gt;</code></td><td>Writes a string or bytes under <code>distributionDir</code>. Paths that escape the output directory are rejected.</td></tr>
+<tr><td><code>emitFileTo(directory, path, content)</code></td><td><code>Promise&lt;void&gt;</code></td><td>Writes inside an approved output directory: <code>distributionDir</code> or an entry in <code>site.extraOutputDirs</code>.</td></tr>
+</tbody>
+</table>
+<p>Content hooks receive a <code>ContentContext</code> with additional fields:</p>
+<table>
+<thead>
+<tr><th>Field</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>path</code></td><td>Path relative to <code>contentDir</code>, including the extension.</td></tr>
+<tr><td><code>extension</code></td><td>Lowercase extension with the dot, e.g. <code>.md</code> or <code>.mdx</code>.</td></tr>
+<tr><td><code>slug</code></td><td>Path relative to <code>contentDir</code> without the extension.</td></tr>
+<tr><td><code>frontmatter</code></td><td>The parsed frontmatter object, updated as the chain runs.</td></tr>
+<tr><td><code>isDraft</code></td><td>Whether the current frontmatter marks the entry as a draft.</td></tr>
+<tr><td><code>post</code></td><td>The <code>Post</code> once it exists; available during <code>transformPost</code>.</td></tr>
+</tbody>
+</table>
+<p>The HTML hook receives an <code>HtmlContext</code> with the output path, the document
+<code>kind</code> (<code>post</code>, <code>page</code>, <code>collection</code>, <code>listing</code>, <code>taxonomy</code>, or <code>not-found</code>),
+and the data that produced it: <code>post</code>, <code>collection</code>, <code>title</code>, <code>page</code>,
+<code>totalPages</code>, <code>basePath</code>, <code>items</code>, <code>label</code>, and <code>names</code> when relevant.</p>
+<p><code>resolveTemplate</code> receives a <code>TemplateResolutionContext</code> with the same build
+fields plus <code>post</code>, <code>isPage</code>, <code>templateName</code>, <code>collection</code>, and
+<code>defaultTemplate</code>.</p>
+<p>Contexts are generic over the site config. The example plugin array is typed
+<code>HummingbunPlugin&lt;ExampleSiteConfig&gt;[]</code>, so a plugin that needs a custom field
+can declare the same type and read <code>ctx.site.searchIndexUrl</code> without a cast.
+A plugin that only needs core fields can stay a plain <code>HummingbunPlugin</code> and
+work across sites. The same type can be passed to <code>definePlugin</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">const</span> plugin = definePlugin&lt;<span class="hljs-title class_">ExampleSiteConfig</span>&gt;({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:search&#x27;</span>,
+  <span class="hljs-title function_">transformPost</span>(<span class="hljs-params">post, ctx</span>) {
+    <span class="hljs-comment">// ctx.site.searchIndexUrl is a string here</span>
+  },
+});
+</code></pre></figure>
+<h2 id="hooks">Hooks</h2>
+<p>Hooks run at these pipeline points:</p>
+<table>
+<thead>
+<tr><th>Hook</th><th>When it runs</th><th>Return value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>config(site, ctx)</code></td><td>Once, before content is read.</td><td>Partial site config to shallow-merge, or <code>undefined</code>.</td></tr>
+<tr><td><code>buildStart(ctx)</code></td><td>Once after config hooks, before content is read.</td><td>Side effect.</td></tr>
+<tr><td><code>transformSource(source, ctx)</code></td><td>Per file, before frontmatter is parsed.</td><td>Replacement source string.</td></tr>
+<tr><td><code>parseFrontmatter(source, ctx)</code></td><td>Per file, before the built-in parser.</td><td><code>{ frontmatter, body }</code> to parse the file yourself, or <code>undefined</code> to try the next parser.</td></tr>
+<tr><td><code>transformFrontmatter(frontmatter, ctx)</code></td><td>Per file, after frontmatter is parsed.</td><td>Replacement frontmatter object.</td></tr>
+<tr><td><code>transformMarkdown(markdown, ctx)</code></td><td>Per file, before Markdown or MDX rendering.</td><td>Replacement source string.</td></tr>
+<tr><td><code>renderMarkdown(source, ctx)</code></td><td>Per non-MDX Markdown file.</td><td>Replacement HTML, or <code>undefined</code> to use the next renderer.</td></tr>
+<tr><td><code>renderMdx(source, ctx)</code></td><td>Per MDX file.</td><td>Replacement HTML, or <code>undefined</code> to use the next renderer.</td></tr>
+<tr><td><code>transformBody(html, ctx)</code></td><td>Per file, after the body is rendered.</td><td>Replacement HTML string.</td></tr>
+<tr><td><code>transformPost(post, ctx)</code></td><td>Per file, after the <code>Post</code> is created.</td><td>Replacement <code>Post</code>. Drafts run through this too.</td></tr>
+<tr><td><code>contentLoaded(ctx)</code></td><td>Once after every file is loaded.</td><td>Side effect; content arrays are mutable.</td></tr>
+<tr><td><code>collections(collections, ctx)</code></td><td>Once after content is loaded.</td><td>Replacement collection definition array.</td></tr>
+<tr><td><code>menu(menu, ctx)</code></td><td>Once after page menu entries are appended.</td><td>Replacement menu array.</td></tr>
+<tr><td><code>islands(entrypoints, ctx)</code></td><td>Once before templates render and islands bundle.</td><td>Replacement entrypoint array.</td></tr>
+<tr><td><code>sort(entries, ctx)</code></td><td>Once after configured sorting and before listings/render.</td><td>Replacement <code>{ posts, pages, collections }</code> or a mutation.</td></tr>
+<tr><td><code>taxonomies(definitions, ctx)</code></td><td>Once after sorting, before taxonomy pages.</td><td>Replacement taxonomy definition array.</td></tr>
+<tr><td><code>resolveTemplate(template, ctx)</code></td><td>Per entry, before rendering.</td><td>Replacement Preact template component.</td></tr>
+<tr><td><code>transformHtml(html, ctx)</code></td><td>Every generated HTML document before writing.</td><td>Replacement HTML string.</td></tr>
+<tr><td><code>sitemap(entries, ctx)</code></td><td>Before the sitemap is serialized, when enabled.</td><td>Replacement URL array.</td></tr>
+<tr><td><code>robotsTxt(text, ctx)</code></td><td>Before the robots file is written, when enabled.</td><td>Replacement text.</td></tr>
+<tr><td><code>styles(css, ctx)</code></td><td>Before the stylesheet is written. Runs even when the source CSS is empty.</td><td>Replacement CSS text.</td></tr>
+<tr><td><code>transformStaticFile(file, ctx)</code></td><td>Per file copied from <code>staticDir</code>.</td><td>Replacement <code>{ path, content }</code>, <code>null</code> to skip it, or <code>undefined</code>.</td></tr>
+<tr><td><code>transformBundledIsland(island, ctx)</code></td><td>Per emitted island artifact before writing.</td><td>Replacement artifact, <code>null</code> to skip it, or <code>undefined</code>.</td></tr>
+<tr><td><code>buildEnd(ctx)</code></td><td>Once after every page, asset, style, and island artifact is written.</td><td>Side effect.</td></tr>
+</tbody>
+</table>
+<p><code>islands</code> runs before templates render, so an entrypoint added there is also
+available through <code>site.islandEntrypoints</code> when templates emit script tags.
+<code>buildEnd</code> is the place to emit extra artifacts with <code>ctx.emitFile</code>; the
+search plugin on this site writes its JSON there.</p>
+<p><code>transformHtml</code> covers post, page, collection entry, listing, taxonomy, and
+404 documents. If <code>generate404</code>/<code>generateSitemap</code>/<code>generateRobotsTxt</code> is
+disabled, the corresponding template work and hooks are skipped.</p>
+<h2 id="draft-aware-content-hooks">Draft-aware content hooks</h2>
+<p>Draft files are no longer short-circuited after frontmatter parsing. They run
+through <code>transformMarkdown</code>, <code>renderMarkdown</code>/<code>renderMdx</code>, <code>transformBody</code>, and
+<code>transformPost</code>, then are kept out of the output arrays unless
+<code>includeDrafts</code> is enabled. This means a spellcheck or broken-link plugin can
+inspect unfinished content:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">seenDrafts</span>: <span class="hljs-built_in">string</span>[] = [];
+
+<span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:check-drafts&#x27;</span>,
+  <span class="hljs-title function_">transformPost</span>(<span class="hljs-params">post, ctx</span>) {
+    <span class="hljs-keyword">if</span> (ctx.<span class="hljs-property">isDraft</span>) seenDrafts.<span class="hljs-title function_">push</span>(ctx.<span class="hljs-property">path</span>);
+  },
+  <span class="hljs-title function_">buildEnd</span>(<span class="hljs-params">ctx</span>) {
+    <span class="hljs-comment">// ctx.drafts also contains every draft entry.</span>
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`<span class="hljs-subst">${ctx.drafts.length}</span> draft(s) inspected`</span>);
+  },
+});
+</code></pre></figure>
+<p>Guard any output that should only contain published entries with
+<code>if (post.draft) return;</code>. The example search plugin does exactly that.</p>
+<h2 id="recipes-from-the-example-site">Recipes from the example site</h2>
+<p>The example site ships five small plugins. Each one is a real file in
+<code>example/plugins/</code>.</p>
+<h3 id="table-of-contents-from-custom-frontmatter">Table of contents from custom frontmatter</h3>
+<p><code>toc.ts</code> uses <code>transformPost</code>. Content opts in with a custom frontmatter
+field, <code>toc: true</code>. The plugin adds ids to headings and stores entries on
+<code>post.toc</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">transformPost</span>(<span class="hljs-params">post</span>) {
+  <span class="hljs-keyword">if</span> (post.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">toc</span> !== <span class="hljs-literal">true</span>) <span class="hljs-keyword">return</span>;
+  post.<span class="hljs-property">body</span> = post.<span class="hljs-property">body</span>.<span class="hljs-title function_">replace</span>(
+    <span class="hljs-regexp">/&lt;h([2-4])([^&gt;]*)&gt;([\s\S]*?)&lt;\/h\1&gt;/g</span>,
+    <span class="hljs-function">(<span class="hljs-params">match, depth, attrs, inner</span>) =&gt;</span> {
+      <span class="hljs-comment">// compute an id, collect { id, text, depth }, and return the heading</span>
+    },
+  );
+}
+</code></pre></figure>
+<p><code>PostPage.tsx</code> reads <code>post.toc</code> and renders the box at the top of this page.
+The custom field is the opt-in switch; the plugin owns the implementation.</p>
+<h3 id="search-index-for-an-island">Search index for an island</h3>
+<p><code>search-index.ts</code> collects entries with <code>transformPost</code>, skips drafts, resets
+its array in <code>buildStart</code>, and emits JSON in <code>buildEnd</code>. It is typed with
+<code>HummingbunPlugin&lt;ExampleSiteConfig&gt;</code>, so it reads the custom
+<code>ctx.site.searchIndexUrl</code> field directly:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">entries</span>: <span class="hljs-title class_">SearchEntry</span>[] = [];
+
+definePlugin&lt;<span class="hljs-title class_">ExampleSiteConfig</span>&gt;({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;example:search-index&#x27;</span>,
+  <span class="hljs-title function_">buildStart</span>(<span class="hljs-params"></span>) {
+    entries.<span class="hljs-property">length</span> = <span class="hljs-number">0</span>;
+  },
+  <span class="hljs-title function_">transformPost</span>(<span class="hljs-params">post, ctx</span>) {
+    <span class="hljs-keyword">if</span> (post.<span class="hljs-property">draft</span>) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">if</span> (post.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">search</span> === <span class="hljs-literal">false</span>) <span class="hljs-keyword">return</span>;
+    entries.<span class="hljs-title function_">push</span>({
+      <span class="hljs-attr">title</span>: post.<span class="hljs-property">title</span>,
+      <span class="hljs-attr">url</span>: <span class="hljs-title function_">entryUrl</span>(post.<span class="hljs-property">slug</span>, ctx.<span class="hljs-property">site</span>),
+      <span class="hljs-attr">kind</span>: post.<span class="hljs-property">isPage</span> ? <span class="hljs-string">&#x27;page&#x27;</span> : post.<span class="hljs-property">collection</span> ? <span class="hljs-string">&#x27;collection&#x27;</span> : <span class="hljs-string">&#x27;post&#x27;</span>,
+      <span class="hljs-attr">tags</span>: post.<span class="hljs-property">tags</span>,
+      <span class="hljs-attr">text</span>: <span class="hljs-title function_">stripHtml</span>(post.<span class="hljs-property">body</span>).<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1200</span>),
+    });
+  },
+  <span class="hljs-keyword">async</span> <span class="hljs-title function_">buildEnd</span>(<span class="hljs-params">ctx</span>) {
+    <span class="hljs-keyword">const</span> indexFile = ctx.<span class="hljs-property">site</span>.<span class="hljs-property">searchIndexUrl</span>.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/^\/+/</span>, <span class="hljs-string">&#x27;&#x27;</span>);
+    <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">emitFile</span>(indexFile, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(entries, <span class="hljs-literal">null</span>, <span class="hljs-number">2</span>));
+  },
+});
+</code></pre></figure>
+<p>The example config sets <code>searchIndexUrl: '/search-index.json'</code>, so the output
+is <code>dist/search-index.json</code>. The <code>search</code> island reads the same custom config
+field, fetches that file, and filters it in the browser. Type into the search
+box in the sidebar to try it. This is the full chain: custom config →
+plugin-generated JSON → island.</p>
+<p>The Search component lives in <code>example/components/Search.tsx</code>. It is
+registered in <code>example/islands.tsx</code>, rendered by the page shell, and imported
+with props in <code>content/islands-in-content.mdx</code>. See
+<a href="/islands-in-content.html">Islands in Markdown &amp; MDX</a> for the props pattern.</p>
+<h3 id="syntax-highlighting-and-labelled-code-blocks">Syntax highlighting and labelled code blocks</h3>
+<p><code>syntax-highlight.ts</code> uses <code>transformBody</code> to color fenced code blocks before
+<code>code-blocks.ts</code> wraps them. It reads the language from the Markdown fence,
+decodes the HTML entities in the code, and runs <code>highlight.js</code> with aliases for
+common languages such as <code>ts</code>, <code>tsx</code>, <code>sh</code>, <code>yml</code>, <code>html</code>, and <code>toml</code>. The
+result is ordinary <code>&lt;span&gt;</code> markup; only text colors are added, so the
+code-block background stays in CSS.</p>
+<p><code>code-blocks.ts</code> runs next and wraps each highlighted <code>&lt;pre&gt;&lt;code&gt;</code> block in a
+<code>&lt;figure&gt;</code> with a language label:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">const</span> preCodePattern =
+  <span class="hljs-regexp">/&lt;pre&gt;&lt;code(?: class=&quot;language-([^&quot;]+)&quot;)?&gt;([\s\S]*?)&lt;\/code&gt;&lt;\/pre&gt;/g</span>;
+
+<span class="hljs-title function_">transformBody</span>(<span class="hljs-params">html</span>) {
+  <span class="hljs-keyword">return</span> html.<span class="hljs-title function_">replace</span>(preCodePattern, <span class="hljs-function">(<span class="hljs-params">_match, language, code</span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> name = language || <span class="hljs-string">&#x27;text&#x27;</span>;
+    <span class="hljs-keyword">return</span> (
+      <span class="hljs-string">`&lt;figure class=&quot;code-block&quot; data-language=&quot;<span class="hljs-subst">${name}</span>&quot;&gt;`</span> +
+      <span class="hljs-string">`&lt;figcaption class=&quot;code-block-label&quot;&gt;<span class="hljs-subst">${name.toUpperCase()}</span>&lt;/figcaption&gt;`</span> +
+      <span class="hljs-string">`&lt;pre&gt;&lt;code class=&quot;language-<span class="hljs-subst">${name}</span>&quot;&gt;<span class="hljs-subst">${code}</span>&lt;/code&gt;&lt;/pre&gt;`</span> +
+      <span class="hljs-string">&#x27;&lt;/figure&gt;&#x27;</span>
+    );
+  });
+}
+</code></pre></figure>
+<p>The CSS lives in <code>static/main.css</code>. The code sample you are reading was
+wrapped by this plugin during the build.</p>
+<h3 id="latex-math">LaTeX math</h3>
+<p><code>math.ts</code> renders <code>$...$</code> and <code>$$...$$</code> with KaTeX. It uses five hooks:
+<code>buildStart</code> resets its math counter and placeholder map, <code>transformMarkdown</code>
+replaces TeX with plain placeholders before Markdown or MDX parses the file,
+<code>transformBody</code> restores the placeholder to KaTeX HTML, <code>styles</code> appends
+KaTeX's stylesheet, and <code>buildEnd</code> emits the KaTeX WOFF2 fonts through
+<code>ctx.emitFile</code>. The placeholder step keeps TeX braces away from MDX
+expressions and stops Markdown from interpreting TeX punctuation, so the same
+math works in both <code>.md</code> and <code>.mdx</code>.</p>
+<p>Inline math: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e^{i\pi} + 1 = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.908em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8247em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">iπ</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</p>
+<p>Display math:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mtext> </mtext><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><msqrt><mi>π</mi></msqrt><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.3262em;vertical-align:-0.9119em;"></span><span class="mop"><span class="mop op-symbol large-op" style="margin-right:0.4445em;position:relative;top:-0.0011em;">∫</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4143em;"><span style="top:-1.7881em;margin-left:-0.4445em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span><span style="top:-3.8129em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">∞</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9119em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.0369em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1633em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4773em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>The plugin is imported as a normal build-time dependency; its content transforms
+run once per file, while its CSS and font steps run once per build. Its CSS is
+concatenated into the generated stylesheet (or <code>filenames.styles</code>), and its
+fonts are written to <code>dist/fonts/</code>. No math runtime is shipped to the browser;
+the output is HTML plus CSS.</p>
+<h2 id="extending-the-pipeline">Extending the pipeline</h2>
+<h3 id="custom-frontmatter-parser">Custom frontmatter parser</h3>
+<p>Return <code>{ frontmatter, body }</code> from <code>parseFrontmatter</code> to bypass the default
+parser for one or more files. The first plugin returning a result wins; return
+<code>undefined</code> to fall through to the next plugin, <code>frontmatter.parse</code>, and the
+built-in parser:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:frontmatter&#x27;</span>,
+  <span class="hljs-title function_">parseFrontmatter</span>(<span class="hljs-params">source, ctx</span>) {
+    <span class="hljs-keyword">if</span> (!source.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;+++&#x27;</span>)) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">const</span> [block, ...rest] = source.<span class="hljs-title function_">slice</span>(<span class="hljs-number">3</span>).<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;+++&#x27;</span>);
+    <span class="hljs-keyword">return</span> {
+      <span class="hljs-attr">frontmatter</span>: { <span class="hljs-attr">title</span>: block?.<span class="hljs-title function_">trim</span>() || ctx.<span class="hljs-property">slug</span> },
+      <span class="hljs-attr">body</span>: rest.<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;+++&#x27;</span>),
+    };
+  },
+});
+</code></pre></figure>
+<p>For site-wide parser or delimiter changes, use the
+<code>frontmatter: { format, delimiters, parse, detect }</code> config options instead.
+See <a href="/extending.html#custom-frontmatter-parser">Extending Hummingbun</a>.</p>
+<h3 id="custom-markdown-and-mdx-renderers">Custom Markdown and MDX renderers</h3>
+<p><code>renderMarkdown</code> and <code>renderMdx</code> replace the body renderer for a file. Return
+a string to take over; return <code>undefined</code> to keep looking:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:renderers&#x27;</span>,
+  <span class="hljs-title function_">renderMarkdown</span>(<span class="hljs-params">source, ctx</span>) {
+    <span class="hljs-keyword">if</span> (ctx.<span class="hljs-property">path</span>.<span class="hljs-title function_">endsWith</span>(<span class="hljs-string">&#x27;.mdown&#x27;</span>)) <span class="hljs-keyword">return</span> <span class="hljs-title function_">customMarkdown</span>(source);
+  },
+  <span class="hljs-title function_">renderMdx</span>(<span class="hljs-params">source, ctx</span>) {
+    <span class="hljs-keyword">if</span> (ctx.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">renderer</span> === <span class="hljs-string">&#x27;custom&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">customMdx</span>(source);
+  },
+});
+</code></pre></figure>
+<p>For MDX remark/rehype plugins or a global renderer, configure <code>site.mdx</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-attr">mdx</span>: {
+  <span class="hljs-attr">remarkPlugins</span>: [remarkMath],
+  <span class="hljs-attr">rehypePlugins</span>: [rehypeKatex],
+},
+<span class="hljs-attr">markdown</span>: {
+  <span class="hljs-attr">render</span>: <span class="hljs-function">(<span class="hljs-params">source</span>) =&gt;</span> <span class="hljs-title function_">myMarkdownToHtml</span>(source),
+},
+</code></pre></figure>
+<p>This is the supported path for math, footnotes, and syntax highlighting
+without regex replacements on HTML strings.</p>
+<h3 id="sorting-and-pinning">Sorting and pinning</h3>
+<p>The <code>sort</code> hook runs after configured sorting and before previous/next links
+and listings are built:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:pinned&#x27;</span>,
+  <span class="hljs-title function_">sort</span>(<span class="hljs-params">entries</span>) {
+    <span class="hljs-keyword">const</span> pinned = entries.<span class="hljs-property">posts</span>.<span class="hljs-title function_">filter</span>(
+      <span class="hljs-function">(<span class="hljs-params">post</span>) =&gt;</span> post.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">pinned</span> === <span class="hljs-literal">true</span>,
+    );
+    entries.<span class="hljs-property">posts</span> = [
+      ...pinned,
+      ...entries.<span class="hljs-property">posts</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">post</span>) =&gt;</span> post.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">pinned</span> !== <span class="hljs-literal">true</span>),
+    ];
+    <span class="hljs-keyword">return</span> entries;
+  },
+});
+</code></pre></figure>
+<p>Mutating the arrays in place and returning the entries object both work.
+Configured sorting is available through <code>site.sort</code>; collection entry sort is
+in <code>site.collections</code>.</p>
+<h3 id="dynamic-templates">Dynamic templates</h3>
+<p><code>resolveTemplate</code> chooses the Preact component for each entry:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:templates&#x27;</span>,
+  <span class="hljs-title function_">resolveTemplate</span>(<span class="hljs-params">template, ctx</span>) {
+    <span class="hljs-keyword">if</span> (ctx.<span class="hljs-property">post</span>.<span class="hljs-property">frontmatter</span>.<span class="hljs-property">layout</span> === <span class="hljs-string">&#x27;landing&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-title class_">LandingTemplate</span>;
+    <span class="hljs-keyword">if</span> (ctx.<span class="hljs-property">post</span>.<span class="hljs-property">isPage</span>) <span class="hljs-keyword">return</span> <span class="hljs-title class_">PageTemplate</span>;
+    <span class="hljs-keyword">return</span> template;
+  },
+});
+</code></pre></figure>
+<p>The hook receives the currently selected template as its first argument and
+the entry context as its second. Return a component to replace it or
+<code>undefined</code> to keep it. Named templates can also be selected declaratively with
+<code>template</code> frontmatter and <code>templates.entryTemplates</code>.</p>
+<h3 id="registering-taxonomies-and-collections">Registering taxonomies and collections</h3>
+<p>Plugins can register archive groups through the <code>taxonomies</code> hook, and custom
+content collections through the <code>collections</code> hook:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:archives&#x27;</span>,
+  <span class="hljs-title function_">taxonomies</span>(<span class="hljs-params">definitions</span>) {
+    <span class="hljs-keyword">return</span> [
+      ...definitions,
+      { <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;authors&#x27;</span>, <span class="hljs-attr">key</span>: <span class="hljs-string">&#x27;author&#x27;</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Authors&#x27;</span> },
+    ];
+  },
+  <span class="hljs-title function_">collections</span>(<span class="hljs-params">definitions</span>) {
+    <span class="hljs-keyword">return</span> [
+      ...definitions,
+      {
+        <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;docs&#x27;</span>,
+        <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Documentation&#x27;</span>,
+        <span class="hljs-attr">listing</span>: { <span class="hljs-attr">basePath</span>: <span class="hljs-string">&#x27;docs&#x27;</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Docs&#x27;</span> },
+        <span class="hljs-attr">sort</span>: { <span class="hljs-attr">key</span>: <span class="hljs-string">&#x27;weight&#x27;</span>, <span class="hljs-attr">order</span>: <span class="hljs-string">&#x27;asc&#x27;</span> },
+      },
+    ];
+  },
+});
+</code></pre></figure>
+<p>Registered taxonomies run through <code>buildTaxonomy</code> automatically, use
+<code>PostListTemplate</code>, and are added to the sitemap when enabled. Registered
+collections get their own pagination, previous/next behavior, and sitemap
+entries. The <code>collections</code> hook runs after content loading, so it can inspect
+<code>ctx.collections</code> before defining the final list.</p>
+<h3 id="post-processing-bundled-island-javascript">Post-processing bundled island JavaScript</h3>
+<p><code>transformBundledIsland</code> runs for each artifact produced by <code>Bun.build</code>
+(entrypoints, chunks, source maps, and assets) before it is written:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:island-banner&#x27;</span>,
+  <span class="hljs-title function_">transformBundledIsland</span>(<span class="hljs-params">island</span>) {
+    <span class="hljs-keyword">if</span> (island.<span class="hljs-property">path</span>.<span class="hljs-title function_">endsWith</span>(<span class="hljs-string">&#x27;.js&#x27;</span>) &amp;&amp; <span class="hljs-keyword">typeof</span> island.<span class="hljs-property">content</span> === <span class="hljs-string">&#x27;string&#x27;</span>) {
+      <span class="hljs-keyword">return</span> {
+        ...island,
+        <span class="hljs-attr">content</span>: <span class="hljs-string">`/* © My Site */\n<span class="hljs-subst">${island.content}</span>`</span>,
+      };
+    }
+  },
+});
+</code></pre></figure>
+<p>The artifact's <code>path</code> is relative to <code>distributionDir</code>, <code>content</code> is a string
+for text artifacts and a <code>Uint8Array</code> for binary assets, and <code>entrypoint</code> is
+the source entrypoint that produced it. Return a replacement object, <code>null</code> to
+skip writing the artifact, or <code>undefined</code> to keep it. Configure bundler
+options such as <code>minify</code>, <code>sourcemap</code>, or <code>splitting</code> with <code>site.islandBuild</code>.</p>
+<h3 id="writing-outside-the-web-root">Writing outside the web root</h3>
+<p><code>ctx.emitFile</code> always stays inside <code>distributionDir</code> for safety. When a plugin
+needs to write a build report, cache, or deployment manifest elsewhere, add
+the directory to <code>site.extraOutputDirs</code> and call <code>ctx.emitFileTo</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:reports&#x27;</span>,
+  <span class="hljs-keyword">async</span> <span class="hljs-title function_">buildEnd</span>(<span class="hljs-params">ctx</span>) {
+    <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">emitFileTo</span>(
+      <span class="hljs-string">&#x27;reports&#x27;</span>,
+      <span class="hljs-string">&#x27;manifest.json&#x27;</span>,
+      <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(ctx.<span class="hljs-property">data</span>),
+    );
+  },
+});
+</code></pre></figure>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  { ...siteConfig, <span class="hljs-attr">extraOutputDirs</span>: [<span class="hljs-string">&#x27;reports&#x27;</span>] },
+  <span class="hljs-title class_">Template</span>,
+  plugins,
+);
+</code></pre></figure>
+<p><code>directory</code> must resolve to <code>distributionDir</code> or an approved extra directory;
+unapproved paths and traversal attempts throw. <code>path</code> is resolved inside that
+directory.</p>
+<h2 id="composing-plugins">Composing plugins</h2>
+<p>Plugins are sorted by <code>enforce</code> (<code>pre</code>, then normal plugins in array order,
+then <code>post</code>) and each transform hook chains through the sorted list. Use
+<code>enforce</code> when one plugin's output must be seen by another's hook:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { definePlugin } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+
+<span class="hljs-keyword">const</span> stripComments = <span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;my-site:strip-comments&#x27;</span>,
+  <span class="hljs-attr">enforce</span>: <span class="hljs-string">&#x27;pre&#x27;</span>,
+  <span class="hljs-title function_">transformBody</span>(<span class="hljs-params">html</span>) {
+    <span class="hljs-keyword">return</span> html.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/&lt;!--[\s\S]*?--&gt;/g</span>, <span class="hljs-string">&#x27;&#x27;</span>);
+  },
+});
+
+<span class="hljs-keyword">const</span> minify = <span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;my-site:minify&#x27;</span>,
+  <span class="hljs-attr">enforce</span>: <span class="hljs-string">&#x27;post&#x27;</span>,
+  <span class="hljs-title function_">transformHtml</span>(<span class="hljs-params">html</span>) {
+    <span class="hljs-keyword">return</span> html.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/\n\s*/g</span>, <span class="hljs-string">&#x27;\n&#x27;</span>);
+  },
+});
+</code></pre></figure>
+<p><code>config</code> hooks are applied in the same sorted order, with each returned
+partial object shallow-merged into <code>site</code> before the next hook runs. This is a
+good place to turn environment-specific behavior on or off:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">const</span> preview = <span class="hljs-title function_">definePlugin</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;site:preview&#x27;</span>,
+  <span class="hljs-title function_">config</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">if</span> (process.<span class="hljs-property">env</span>.<span class="hljs-property">PREVIEW</span> === <span class="hljs-string">&#x27;1&#x27;</span>) {
+      <span class="hljs-keyword">return</span> { <span class="hljs-attr">includeDrafts</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">quiet</span>: <span class="hljs-literal">true</span> };
+    }
+  },
+});
+</code></pre></figure>
+<p>The <code>data</code> bag is another way for plugins to coordinate without sharing module
+state.</p>
+<h2 id="what-plugins-do-not-do">What plugins do not do</h2>
+<p>Plugins are build-time code. They do not run in the browser and are not a
+replacement for <a href="/islands.html">islands</a>. A plugin can generate JSON, inject
+island markup, add entrypoints, or rewrite HTML; interactive behavior still
+lives in an island component and its client entrypoint.</p>
+<p>Plugins are trusted JavaScript. They can import packages, read files, perform
+network requests, and emit arbitrary files. Keep plugins to code you would
+trust at build time, just as you would with a custom build script. The complete
+type and export list is in the <a href="/api-reference.html">API Reference</a>.</p>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>

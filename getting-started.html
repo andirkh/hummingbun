@@ -1,0 +1,99 @@
+<!doctype html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#2c001e"/><title>Getting Started · Hummingbun</title><meta name="description" content="Scaffold, build, and publish a basic Hummingbun site."/><meta name="author" content="Hummingbun"/><meta property="og:site_name" content="Hummingbun"/><meta property="og:title" content="Getting Started · Hummingbun"/><meta property="og:description" content="Scaffold, build, and publish a basic Hummingbun site."/><meta property="og:image" content="https://hummingbun.pouffer.com/favicon.png"/><meta property="og:type" content="website"/><meta property="og:url" content="https://hummingbun.pouffer.com/getting-started.html"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Getting Started · Hummingbun"/><meta name="twitter:description" content="Scaffold, build, and publish a basic Hummingbun site."/><meta name="twitter:image" content="https://hummingbun.pouffer.com/favicon.png"/><link rel="canonical" href="https://hummingbun.pouffer.com/getting-started.html"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Hummingbun","url":"https://hummingbun.pouffer.com"}</script><link rel="stylesheet" href="/styles.css"/><link rel="icon" href="/favicon.png" type="image/png"/></head><body class="bg-cutting-mat"><div class="site-shell"><div class="mobile-bar"><a href="/" class="mobile-bar-title">Hummingbun</a><button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="site-sidebar"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span class="sidebar-toggle-label">Menu</span></button></div><aside class="site-sidebar" id="site-sidebar"><div class="sidebar-drawer-head"><button class="sidebar-close" type="button" aria-label="Close menu"><span aria-hidden="true">✕</span></button></div><div class="sidebar-brand"><a href="/" class="site-title">Hummingbun</a><p class="site-subtitle">A modular tool to create a web :)</p></div><div class="site-search" data-island="search" data-props="{&quot;src&quot;:&quot;/search-index.json&quot;,&quot;placeholder&quot;:&quot;Search docs…&quot;}"><div class="site-search-island"><input class="site-search-input" type="search" value placeholder="Search docs…" aria-label="Search docs…"/></div></div><nav class="site-menu" aria-label="Documentation navigation"><a href="/" class="site-menu-link">Home</a><div class="site-menu-section"><span class="site-menu-label">Basics</span><a href="/getting-started.html" class="site-menu-link is-active" aria-current="page">Getting Started</a><a href="/configuration.html" class="site-menu-link">Configuration</a><a href="/content.html" class="site-menu-link">Content &amp; Frontmatter</a><a href="/templates.html" class="site-menu-link">Templates</a><a href="/deployment.html" class="site-menu-link">Deployment</a></div><div class="site-menu-section"><span class="site-menu-label">Advanced</span><a href="/introduction-to-advanced.html" class="site-menu-link">Introduction to Advanced</a><a href="/extending.html" class="site-menu-link">Extending Hummingbun</a><a href="/plugins.html" class="site-menu-link">Plugins</a><a href="/content-organization.html" class="site-menu-link">Collections, Sorting &amp; Taxonomies</a><a href="/mdx.html" class="site-menu-link">MDX &amp; Components</a><a href="/islands.html" class="site-menu-link">Islands</a><a href="/islands-in-content.html" class="site-menu-link">Islands in Markdown &amp; MDX</a><a href="/site-output.html" class="site-menu-link">Generated Output &amp; SEO</a><a href="/api-reference.html" class="site-menu-link">API Reference</a></div></nav></aside><div class="sidebar-overlay" aria-hidden="true"></div><div class="site-content"><main class="site-main"><article class="post"><header class="post-header"><h1 class="post-title">Getting Started</h1></header><nav class="post-toc" aria-label="On this page"><p class="post-toc-title">On this page</p><ul class="post-toc-list"><li class="post-toc-item post-toc-depth-2"><a href="#requirements">Requirements</a></li><li class="post-toc-item post-toc-depth-2"><a href="#create-a-site">Create a site</a></li><li class="post-toc-item post-toc-depth-2"><a href="#project-layout">Project layout</a></li><li class="post-toc-item post-toc-depth-2"><a href="#manual-setup">Manual setup</a></li><li class="post-toc-item post-toc-depth-2"><a href="#commands">Commands</a></li><li class="post-toc-item post-toc-depth-2"><a href="#next-steps">Next steps</a></li></ul></nav><div class="post-content" k="prose"><p>Hummingbun is a small static site generator for Bun. It reads Markdown from a
+content directory, renders Preact templates to HTML, and copies static assets
+into a distribution directory.</p>
+<p>This page covers the smallest useful setup. Collections, MDX components,
+islands, and build-time plugins are optional; they are introduced in the
+Advanced section when you need them.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Bun 1.4.2 or newer.</li>
+<li>A <code>template/</code> directory exporting a <code>TemplateConfig</code> object.</li>
+<li>A <code>hummingbun.tsx</code> file that calls <code>hummingbunBuild</code>.</li>
+</ul>
+<h2 id="create-a-site">Create a site</h2>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">bun create hummingbun my-site
+<span class="hljs-built_in">cd</span> my-site
+bun install
+bun run build
+</code></pre></figure>
+<p><code>bun create hummingbun</code> runs the scaffolder from <code>create/</code>. It copies the
+starter configuration, templates, styles, Markdown, and a GitHub Pages
+workflow, and replaces <code>$PROJECT_NAME</code> with the directory name. The build
+output is written to <code>dist/</code>.</p>
+<h2 id="project-layout">Project layout</h2>
+<figure class="code-block" data-language="text"><figcaption class="code-block-label">TEXT</figcaption><pre><code class="language-text">my-site/
+├── content/           # Markdown, one file per post or page
+├── static/            # CSS and other assets copied into dist/
+├── template/          # Preact templates
+├── plugins/           # Optional build-time plugins (advanced)
+├── hummingbun.tsx     # Site configuration + build entrypoint
+├── .github/workflows/ # GitHub Pages deployment
+└── package.json
+</code></pre></figure>
+<p>The repository's demo site lives in <code>example/</code>. Its source is a working
+reference for every feature described in these pages.</p>
+<h2 id="manual-setup">Manual setup</h2>
+<p>If you prefer not to use the scaffolder:</p>
+<figure class="code-block" data-language="bash"><figcaption class="code-block-label">BASH</figcaption><pre><code class="language-bash">bun add hummingbun kinu preact preact-render-to-string
+</code></pre></figure>
+<p>Create <code>hummingbun.tsx</code>:</p>
+<figure class="code-block" data-language="ts"><figcaption class="code-block-label">TS</figcaption><pre><code class="language-ts"><span class="hljs-keyword">import</span> { hummingbunBuild } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;hummingbun&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">Template</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./template&#x27;</span>;
+
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">hummingbunBuild</span>(
+  {
+    <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;My Site&#x27;</span>,
+    <span class="hljs-attr">subtitle</span>: <span class="hljs-string">&#x27;Words and things&#x27;</span>,
+    <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;A site built with Hummingbun&#x27;</span>,
+    <span class="hljs-attr">copyright</span>: <span class="hljs-string">&#x27;© Me&#x27;</span>,
+    <span class="hljs-attr">orgName</span>: <span class="hljs-string">&#x27;Me&#x27;</span>,
+    <span class="hljs-attr">authorAvatar</span>: <span class="hljs-string">&#x27;&#x27;</span>,
+    <span class="hljs-attr">authorName</span>: <span class="hljs-string">&#x27;Me&#x27;</span>,
+    <span class="hljs-attr">authorUrl</span>: <span class="hljs-string">&#x27;https://example.com&#x27;</span>,
+    <span class="hljs-attr">language</span>: <span class="hljs-string">&#x27;en&#x27;</span>,
+    <span class="hljs-attr">googleSiteVerification</span>: <span class="hljs-string">&#x27;&#x27;</span>,
+    <span class="hljs-attr">bingSiteVerification</span>: <span class="hljs-string">&#x27;&#x27;</span>,
+    <span class="hljs-attr">siteUrl</span>: <span class="hljs-string">&#x27;https://example.com&#x27;</span>,
+    <span class="hljs-attr">contentDir</span>: <span class="hljs-string">&#x27;content&#x27;</span>,
+    <span class="hljs-attr">staticDir</span>: <span class="hljs-string">&#x27;static&#x27;</span>,
+    <span class="hljs-attr">distributionDir</span>: <span class="hljs-string">&#x27;dist&#x27;</span>,
+    <span class="hljs-attr">kinuStylesheetPath</span>: <span class="hljs-string">&#x27;node_modules/kinu/dist/index.css&#x27;</span>,
+    <span class="hljs-attr">stylesheetPath</span>: <span class="hljs-string">&#x27;static/main.css&#x27;</span>,
+    <span class="hljs-attr">useKinu</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">menu</span>: [{ <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;Home&#x27;</span>, <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;/&#x27;</span> }],
+    <span class="hljs-attr">pageSize</span>: <span class="hljs-number">10</span>,
+  },
+  <span class="hljs-title class_">Template</span>,
+  [], <span class="hljs-comment">// optional plugins</span>
+);
+</code></pre></figure>
+<p>Then add the templates described in <a href="/templates.html">Templates</a>. See
+<a href="/configuration.html">Configuration</a> for the core site options.</p>
+<h2 id="commands">Commands</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bun run build</code></td><td>Render the site once into <code>dist/</code>.</td></tr>
+<tr><td><code>bun run dev</code></td><td>Rebuild on file changes (<code>bun run --watch hummingbun.tsx</code>).</td></tr>
+</tbody>
+</table>
+<h2 id="next-steps">Next steps</h2>
+<p>Finish the basic path:</p>
+<ul>
+<li><a href="/configuration.html">Configuration</a> — the core site options.</li>
+<li><a href="/content.html">Content &amp; Frontmatter</a> — how Markdown becomes pages and
+posts.</li>
+<li><a href="/templates.html">Templates</a> — the components that render the site.</li>
+<li><a href="/deployment.html">Deployment</a> — publish to a static host.</li>
+</ul>
+<p>When you need more, continue to the Advanced section:</p>
+<ul>
+<li><a href="/introduction-to-advanced.html">Introduction to Advanced</a> — a gentle tour of
+what the optional tools make possible.</li>
+<li><a href="/extending.html">Extending Hummingbun</a> — an overview of the optional layers.</li>
+<li><a href="/plugins.html">Plugins</a> — build-time hooks for search, math, code, and
+anything else.</li>
+</ul>
+</div></article><nav class="post-nav"><a href="/" class="nav-link">← Back to Home</a></nav></main><footer class="site-footer"><p>© Hummingbun by andirkh · <a class="site-footer-link" href="https://github.com/andirkh/hummingbun">Source</a></p></footer></div></div><script type="module" src="/islands.js"></script></body></html>
