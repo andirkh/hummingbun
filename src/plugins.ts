@@ -1,5 +1,8 @@
 import type {
   BuildContext,
+  BundledIsland,
+  ContentContext,
+  FrontmatterResult,
   HummingbunPlugin,
   MaybePromise,
   SiteConfig,
@@ -125,6 +128,61 @@ async function applyStaticFileHooks<TSite extends SiteConfigBase>(
   return current;
 }
 
+async function applyFrontmatterParserHooks<TSite extends SiteConfigBase>(
+  plugins: readonly HummingbunPlugin<TSite>[],
+  source: string,
+  context: ContentContext<TSite>,
+): Promise<FrontmatterResult | undefined> {
+  for (const plugin of plugins) {
+    const hook = plugin.parseFrontmatter;
+    if (!hook) continue;
+    const result = await runPluginHook(plugin, "parseFrontmatter", () =>
+      hook(source, context),
+    );
+    if (result) return result;
+  }
+  return undefined;
+}
+
+async function applyRendererHooks<TSite extends SiteConfigBase>(
+  plugins: readonly HummingbunPlugin<TSite>[],
+  hookName: "renderMarkdown" | "renderMdx",
+  source: string,
+  context: ContentContext<TSite>,
+): Promise<string | undefined> {
+  for (const plugin of plugins) {
+    const hook = plugin[hookName];
+    if (!hook) continue;
+    const result = await runPluginHook(plugin, hookName, () =>
+      hook(source, context),
+    );
+    if (typeof result === "string") return result;
+  }
+  return undefined;
+}
+
+async function applyBundledIslandHooks<TSite extends SiteConfigBase>(
+  plugins: readonly HummingbunPlugin<TSite>[],
+  island: BundledIsland,
+  context: BuildContext<TSite>,
+): Promise<BundledIsland | null> {
+  let current: BundledIsland | null = island;
+  for (const plugin of plugins) {
+    if (!current) break;
+    const hook = plugin.transformBundledIsland;
+    if (!hook) continue;
+    const input: BundledIsland = current;
+    const result: BundledIsland | null | void = await runPluginHook(
+      plugin,
+      "transformBundledIsland",
+      () => hook(input, context),
+    );
+    if (result === null) current = null;
+    else if (result !== undefined) current = result;
+  }
+  return current;
+}
+
 /**
  * Helper for plugin authors. It is an identity function that gives TypeScript
  * a place to infer the plugin's site-config type.
@@ -136,7 +194,10 @@ function definePlugin<TSite extends SiteConfigBase = SiteConfig>(
 }
 
 export {
+  applyBundledIslandHooks,
   applyConfigHooks,
+  applyFrontmatterParserHooks,
+  applyRendererHooks,
   applySideEffectHook,
   applyStaticFileHooks,
   applyTransform,

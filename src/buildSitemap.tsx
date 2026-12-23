@@ -1,11 +1,20 @@
-import { write } from 'bun';
-import { escapeXml, toISODate } from './helpers/helpers';
+import {
+  absoluteUrl,
+  entryUrl,
+  escapeXml,
+  listingUrl,
+  outputFileName,
+  toISODate,
+} from './helpers/helpers';
+import { writeOutput } from './output';
 import type {
   Post,
+  SitemapCollection,
+  SitemapEntry,
+  SitemapTaxonomy,
+  SitemapTransformer,
   SiteConfig,
   SiteConfigBase,
-  SitemapEntry,
-  SitemapTransformer,
 } from './types';
 
 async function buildSitemap<TSite extends SiteConfigBase = SiteConfig>({
@@ -14,66 +23,115 @@ async function buildSitemap<TSite extends SiteConfigBase = SiteConfig>({
   pages = [],
   categoryNames,
   tagNames,
+  taxonomies,
+  collections = [],
+  mainListing,
   transformEntries,
 }: {
   site: TSite;
   posts: Post[];
   pages?: Post[];
-  categoryNames: string[];
-  tagNames: string[];
+  /** Legacy taxonomy list for the `/categories/` index. */
+  categoryNames?: string[];
+  /** Legacy taxonomy list for the `/tags/` index. */
+  tagNames?: string[];
+  /** Complete taxonomy list. Takes precedence over categoryNames/tagNames. */
+  taxonomies?: SitemapTaxonomy[];
+  /** Collection entries and listings to include. */
+  collections?: SitemapCollection[];
+  /**
+   * Main paginated listing. Defaults to the site root; `false` omits the
+   * homepage entry.
+   */
+  mainListing?: { basePath: string } | false;
   transformEntries?: SitemapTransformer;
 }) {
-  let urls: SitemapEntry[] = [];
-  // homepage
-  urls.push({ loc: `${site.siteUrl}/`, changefreq: 'daily', priority: '1.0' });
-  // each post
+  const urls: SitemapEntry[] = [];
+
+  const resolvedMainListing =
+    mainListing === undefined ? { basePath: '' } : mainListing;
+  if (resolvedMainListing !== false) {
+    urls.push({
+      loc: absoluteUrl(
+        listingUrl(resolvedMainListing.basePath),
+        site.siteUrl,
+      ),
+      changefreq: 'daily',
+      priority: '1.0',
+    });
+  }
+
   for (const post of posts) {
     urls.push({
-      loc: `${site.siteUrl}/${post.slug}.html`,
+      loc: absoluteUrl(entryUrl(post.slug, site), site.siteUrl),
       lastmod: toISODate(post.date),
       changefreq: 'monthly',
       priority: '0.8',
     });
   }
-  // standalone pages (type: page)
+
   for (const page of pages) {
     urls.push({
-      loc: `${site.siteUrl}/${page.slug}.html`,
+      loc: absoluteUrl(entryUrl(page.slug, site), site.siteUrl),
       lastmod: toISODate(page.date),
       changefreq: 'monthly',
       priority: '0.6',
     });
   }
-  // category pages
-  urls.push({
-    loc: `${site.siteUrl}/categories/`,
-    changefreq: 'weekly',
-    priority: '0.5',
-  });
-  for (const name of categoryNames) {
+
+  for (const collection of collections) {
+    for (const entry of collection.entries) {
+      urls.push({
+        loc: absoluteUrl(entryUrl(entry.slug, site), site.siteUrl),
+        lastmod: toISODate(entry.date),
+        changefreq: 'monthly',
+        priority: '0.8',
+      });
+    }
+    if (collection.listing !== false) {
+      urls.push({
+        loc: absoluteUrl(
+          listingUrl(collection.listing?.basePath ?? collection.name),
+          site.siteUrl,
+        ),
+        changefreq: 'weekly',
+        priority: '0.6',
+      });
+    }
+  }
+
+  const resolvedTaxonomies: SitemapTaxonomy[] =
+    taxonomies ??
+    [
+      ...(categoryNames
+        ? [{ name: 'categories', names: categoryNames }]
+        : []),
+      ...(tagNames ? [{ name: 'tags', names: tagNames }] : []),
+    ];
+
+  for (const taxonomy of resolvedTaxonomies) {
     urls.push({
-      loc: `${site.siteUrl}/categories/${name}/`,
+      loc: absoluteUrl(listingUrl(taxonomy.name), site.siteUrl),
       changefreq: 'weekly',
       priority: '0.5',
     });
+    for (const name of taxonomy.names) {
+      urls.push({
+        loc: absoluteUrl(
+          listingUrl(`${taxonomy.name}/${name}`),
+          site.siteUrl,
+        ),
+        changefreq: 'weekly',
+        priority: '0.5',
+      });
+    }
   }
-  // tag pages
-  urls.push({
-    loc: `${site.siteUrl}/tags/`,
-    changefreq: 'weekly',
-    priority: '0.5',
-  });
-  for (const name of tagNames) {
-    urls.push({
-      loc: `${site.siteUrl}/tags/${name}/`,
-      changefreq: 'weekly',
-      priority: '0.5',
-    });
-  }
+
+  let finalUrls = urls;
   if (transformEntries) {
-    urls = await transformEntries(urls);
+    finalUrls = await transformEntries(urls);
   }
-  const xmlBody = urls
+  const xmlBody = finalUrls
     .map((url) => {
       const lastmod = url.lastmod
         ? `\n    <lastmod>${escapeXml(url.lastmod)}</lastmod>`
@@ -82,7 +140,11 @@ async function buildSitemap<TSite extends SiteConfigBase = SiteConfig>({
     })
     .join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlBody}\n</urlset>\n`;
-  await write(`${site.distributionDir}/sitemap.xml`, xml);
+  await writeOutput(
+    site.distributionDir,
+    outputFileName(site, 'sitemap'),
+    xml,
+  );
 }
 
 export default buildSitemap;

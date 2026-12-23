@@ -1,5 +1,5 @@
 import { Prose, Badge } from 'kinu';
-import { absoluteUrl, excerpt, toISODate } from 'hummingbun';
+import { absoluteUrl, entryUrl, excerpt, toISODate } from 'hummingbun';
 import type { Post, SiteConfig } from 'hummingbun';
 import Page from './Page';
 
@@ -9,7 +9,7 @@ function PostPage({ site, post }: { site: SiteConfig; post: Post }) {
       title={post.title}
       description={post.description || excerpt(post)}
       site={site}
-      canonicalUrl={absoluteUrl(`${post.slug}.html`, site.siteUrl)}
+      canonicalUrl={absoluteUrl(entryUrl(post.slug, site), site.siteUrl)}
       imageUrl={absoluteUrl('/favicon.png', site.siteUrl)}
       pageType={post.isPage ? 'website' : 'article'}
       publishedTime={toISODate(post.date)}

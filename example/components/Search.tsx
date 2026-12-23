@@ -4,7 +4,7 @@ type SearchEntry = {
   title: string;
   url: string;
   description: string;
-  kind: 'post' | 'page';
+  kind: 'post' | 'page' | 'collection';
   tags: string[];
   text: string;
 };

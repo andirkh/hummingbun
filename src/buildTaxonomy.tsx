@@ -8,8 +8,9 @@ import type {
   SiteConfigBase,
   TemplateConfig,
 } from './types';
-import { write } from 'bun';
+import { toArray } from './helpers/helpers';
 import { assertSafeRelativePath } from './paths';
+import { writeOutput } from './output';
 import writePaginated from './writePaginated';
 
 async function buildTaxonomy<TSite extends SiteConfigBase = SiteConfig>({
@@ -18,18 +19,25 @@ async function buildTaxonomy<TSite extends SiteConfigBase = SiteConfig>({
   posts,
   label,
   key,
+  title,
   transformHtml,
 }: {
   site: TSite;
   templates: TemplateConfig<TSite>;
   posts: Post[];
-  label: 'categories' | 'tags';
-  key: 'categories' | 'tags';
+  label: string;
+  key: string;
+  title?: string;
   transformHtml?: HtmlTransformer;
 }) {
   const map = new Map<string, Post[]>();
   for (const post of posts) {
-    for (const name of post[key]) {
+    const ownValue = Object.prototype.hasOwnProperty.call(post, key)
+      ? post[key]
+      : undefined;
+    const rawValue = ownValue ?? post.frontmatter[key];
+    for (const name of toArray(rawValue)) {
+      if (typeof name !== 'string' || !name) continue;
       if (!map.has(name)) map.set(name, []);
       map.get(name)!.push(post);
     }
@@ -57,6 +65,7 @@ async function buildTaxonomy<TSite extends SiteConfigBase = SiteConfig>({
         site={site}
         label={label}
         names={[...map.keys()].sort()}
+        title={title ?? label}
       />,
     );
 
@@ -66,12 +75,16 @@ async function buildTaxonomy<TSite extends SiteConfigBase = SiteConfig>({
       kind: 'taxonomy',
       label,
       names,
-      title: label,
+      title: title ?? label,
     };
     indexHtml = await transformHtml(indexHtml, info);
   }
 
-  await write(`${site.distributionDir}/${label}/index.html`, indexHtml);
+  await writeOutput(
+    site.distributionDir,
+    `${label}/index.html`,
+    indexHtml,
+  );
 
   return names;
 }

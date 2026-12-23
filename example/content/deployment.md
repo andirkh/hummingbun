@@ -41,6 +41,30 @@ The `dev` script runs the build with `--watch`; it rebuilds the whole site when
 files change. It is a build watcher, not a development server, so serve the
 output directory separately while working.
 
+## Preview drafts and staging builds
+
+Draft entries are excluded by default. For a local preview, set
+`includeDrafts: true` (or return it from a plugin's `config` hook when an
+environment variable is set) instead of editing frontmatter:
+
+```ts
+await hummingbunBuild(
+  {
+    ...siteConfig,
+    includeDrafts: process.env.PREVIEW === '1',
+    generateSitemap: process.env.PREVIEW === '1' ? false : true,
+    generateRobotsTxt: process.env.PREVIEW === '1' ? false : true,
+    quiet: process.env.CI === '1',
+  },
+  Template,
+  plugins,
+);
+```
+
+The same toggles work for private or staging builds where crawlable SEO files,
+the 404 page, or static copying should be skipped. See
+[Configuration](/configuration.html#feature-toggles).
+
 ## GitHub Pages workflow
 
 The repository's `.github/workflows/main.yml` runs on pushes to `main`:

@@ -1,5 +1,6 @@
 export {
   type MenuItem,
+  type PostsIndexConfig,
   type SiteConfig,
   type SiteConfigBase,
 } from "./SiteConfig";
@@ -14,6 +15,7 @@ export { type MaybePromise } from "./MaybePromise";
 export {
   type BuildContext,
   type ContentContext,
+  type EntryTemplateComponent,
   type HtmlContext,
   type HtmlInfo,
   type HtmlKind,
@@ -22,5 +24,49 @@ export {
   type SitemapEntry,
   type SitemapTransformer,
   type StaticFile,
+  type TemplateResolutionContext,
   type TextTransformer,
 } from "./Plugin";
+export {
+  type BuildLogger,
+  type BundledIsland,
+  type IslandBuildOptions,
+  type OutputFilenameKey,
+  type OutputFilenames,
+  type UrlStyle,
+} from "./Output";
+export {
+  type FrontmatterContext,
+  type FrontmatterDelimiters,
+  type FrontmatterDetector,
+  type FrontmatterFormat,
+  type FrontmatterOptions,
+  type FrontmatterParser,
+  type FrontmatterResult,
+} from "./Frontmatter";
+export {
+  type SortConfig,
+  type SortEntries,
+  type SortKey,
+  type SortOrder,
+  type SortSpec,
+} from "./Sort";
+export {
+  type SitemapTaxonomy,
+  type TaxonomiesConfig,
+  type TaxonomyConfigValue,
+  type TaxonomyDefinition,
+} from "./Taxonomy";
+export {
+  type CollectionConfigValue,
+  type CollectionDefinition,
+  type CollectionListingConfig,
+  type CollectionsConfig,
+  type SitemapCollection,
+} from "./Collection";
+export {
+  type ContentRenderContext,
+  type ContentRenderer,
+  type MarkdownOptions,
+  type MdxOptions,
+} from "./Render";

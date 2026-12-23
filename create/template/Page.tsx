@@ -1,4 +1,5 @@
 import Head from './Head';
+import { asset, outputFileName } from 'hummingbun';
 import type { PageProps } from 'hummingbun';
 
 function Page({
@@ -23,7 +24,10 @@ function Page({
           pageType={pageType}
           publishedTime={publishedTime}
         />
-        <link rel="stylesheet" href="/styles.css" />
+        <link
+          rel="stylesheet"
+          href={asset(outputFileName(site, 'styles'))}
+        />
         <link rel="stylesheet" href="/main.css" />
         <link rel="icon" href="/favicon.png" type="image/png" />
       </head>

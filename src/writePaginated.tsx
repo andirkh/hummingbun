@@ -2,6 +2,7 @@ import render from 'preact-render-to-string';
 
 import { absoluteUrl, joinPath } from './helpers/helpers';
 import { assertSafeRelativePath } from './paths';
+import { writeOutput } from './output';
 import type {
   HtmlInfo,
   HtmlTransformer,
@@ -10,7 +11,6 @@ import type {
   SiteConfigBase,
   TemplateConfig,
 } from './types';
-import { write } from 'bun';
 
 async function writePaginated<TSite extends SiteConfigBase = SiteConfig>({
   site,
@@ -18,6 +18,7 @@ async function writePaginated<TSite extends SiteConfigBase = SiteConfig>({
   basePath,
   title,
   items,
+  pageSize = site.pageSize,
   transformHtml,
 }: {
   site: TSite;
@@ -25,15 +26,19 @@ async function writePaginated<TSite extends SiteConfigBase = SiteConfig>({
   basePath: string;
   title: string;
   items: Post[];
+  pageSize?: number;
   transformHtml?: HtmlTransformer;
 }) {
   if (basePath) {
     assertSafeRelativePath(basePath, 'writePaginated basePath');
   }
 
-  const totalPages = Math.max(1, Math.ceil(items.length / site.pageSize));
+  if (!Number.isFinite(pageSize) || pageSize < 1) {
+    throw new Error("[hummingbun] writePaginated pageSize must be at least 1");
+  }
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   for (let page = 1; page <= totalPages; page++) {
-    const slice = items.slice((page - 1) * site.pageSize, page * site.pageSize);
+    const slice = items.slice((page - 1) * pageSize, page * pageSize);
     const pagePath =
       page === 1
         ? basePath
@@ -73,7 +78,7 @@ async function writePaginated<TSite extends SiteConfigBase = SiteConfig>({
       html = await transformHtml(html, info);
     }
 
-    await write(`${site.distributionDir}/${outputPath}`, html);
+    await writeOutput(site.distributionDir, outputPath, html);
   }
 }
 

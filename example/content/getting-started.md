@@ -90,7 +90,7 @@ await hummingbunBuild(
 );
 ```
 
-Then add the four templates described in [Templates](/templates.html). See
+Then add the templates described in [Templates](/templates.html). See
 [Configuration](/configuration.html) for every option.
 
 ## Growing the site

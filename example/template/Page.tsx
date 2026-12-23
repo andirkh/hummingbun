@@ -1,5 +1,5 @@
 import Head from './Head';
-import { islandScriptFile } from 'hummingbun';
+import { asset, islandScriptFile, outputFileName } from 'hummingbun';
 import type { PageProps } from 'hummingbun';
 import type { ExampleSiteConfig } from '../site.config';
 import Island from '../components/Island';
@@ -33,7 +33,10 @@ function Page({
           pageType={pageType}
           publishedTime={publishedTime}
         />
-        <link rel="stylesheet" href="/styles.css" />
+        <link
+          rel="stylesheet"
+          href={asset(outputFileName(site, 'styles'))}
+        />
         <link rel="icon" href="/favicon.png" type="image/png" />
       </head>
       <body class="bg-cutting-mat">

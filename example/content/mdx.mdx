@@ -75,6 +75,15 @@ frontmatter field, not a core option: the example TOC plugin reads it, adds
 heading ids, and attaches entries to `post.toc`. See
 [Content & Frontmatter](/content.html) and [Plugins](/plugins.html) for more.
 
+## Custom renderers and MDX plugins
+
+The default engines are replaceable. Pass remark or rehype plugins to the MDX
+evaluator with `mdx.remarkPlugins` and `mdx.rehypePlugins`, replace Markdown
+with `markdown.render`, or replace MDX evaluation entirely with `mdx.render`.
+Per-file hooks (`renderMarkdown` and `renderMdx`) are available to plugins.
+See [Content & Frontmatter](/content.html#replacing-the-renderers) and
+[Configuration](/configuration.html#rendering-and-frontmatter).
+
 ## When to use MDX
 
 Use `.md` for prose, and `.mdx` when a page needs a component, a computed

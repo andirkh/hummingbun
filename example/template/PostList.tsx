@@ -1,4 +1,4 @@
-import { excerpt } from 'hummingbun';
+import { entryUrl, excerpt } from 'hummingbun';
 import type { PostListProps } from 'hummingbun';
 import Page from './Page';
 import type { ExampleSiteConfig } from '../site.config';
@@ -26,7 +26,7 @@ function PostList({
           {posts.map((post) => (
             <article key={post.slug} class="post-card">
               <header class="post-card-header">
-                <a href={`/${post.slug}.html`} class="post-card-link">
+                <a href={entryUrl(post.slug, site)} class="post-card-link">
                   <h2 class="post-card-title">{post.title}</h2>
                 </a>
                 <div class="post-card-meta">
@@ -38,7 +38,7 @@ function PostList({
               <p class="post-card-excerpt">
                 {post.description || excerpt(post)}
               </p>
-              <a href={`/${post.slug}.html`} class="post-card-read-more">
+              <a href={entryUrl(post.slug, site)} class="post-card-read-more">
                 Read more →
               </a>
             </article>

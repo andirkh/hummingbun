@@ -9,7 +9,15 @@ type PostBase = {
   categories: string[];
   tags: string[];
   readingTime: number;
+  /** Whether the source frontmatter marked this entry as a draft. */
+  draft: boolean;
   isPage: boolean;
+  /** Optional `collection` frontmatter value. */
+  collection?: string;
+  /** Optional `template` frontmatter value, used for entry template lookup. */
+  templateName?: string;
+  /** Optional `weight` frontmatter value, used by sorting and menus. */
+  weight?: number;
   island?: string;
   menuName?: string;
   menuWeight?: number;
